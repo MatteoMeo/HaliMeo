@@ -2386,7 +2386,8 @@ private fun SettingsScreen(
                 }
                 Text("Atmosfere", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text("Atmosfere complete con sfondo, luce e accenti coordinati.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
-                val atmosphereOptions = listOf(
+                val atmosphereOptions = remember {
+                    listOf(
                     "aurora" to "Aurora",
                     "deep_ocean" to "Oceano",
                     "sunset" to "Tramonto",
@@ -2399,7 +2400,8 @@ private fun SettingsScreen(
                     "copper" to "Rame",
                     "lavender_mist" to "Lavanda",
                     "emerald" to "Smeraldo"
-                )
+                    )
+                }
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -2453,7 +2455,8 @@ private fun SettingsScreen(
                 }
                 Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
                 Text("Colore d’accento", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                val backgroundOptions = listOf(
+                val backgroundOptions = remember {
+                    listOf(
                     "default" to "Predefinito", "blue" to "Blu", "lavender" to "Lavanda",
                     "mint" to "Menta", "rose" to "Rosa", "amber" to "Ambra",
                     "coral" to "Corallo", "red" to "Rosso", "orange" to "Arancione",
@@ -2462,8 +2465,10 @@ private fun SettingsScreen(
                     "magenta" to "Magenta", "plum" to "Prugna", "turquoise" to "Turchese",
                     "lime" to "Lime", "gold" to "Oro", "navy" to "Blu notte",
                     "sky" to "Azzurro", "peach" to "Pesca", "fuchsia" to "Fucsia", "slate" to "Ardesia"
-                )
-                val accentSwatches = mapOf(
+                    )
+                }
+                val accentSwatches = remember {
+                    mapOf(
                     "blue" to Color(0xFF3E91FF), "lavender" to Color(0xFF8878FF),
                     "mint" to Color(0xFF2F9DAB), "rose" to Color(0xFFD66A9B),
                     "amber" to Color(0xFFFFB547), "coral" to Color(0xFFFF786B),
@@ -2476,7 +2481,8 @@ private fun SettingsScreen(
                     "gold" to Color(0xFFD4A017), "navy" to Color(0xFF315A9B),
                     "sky" to Color(0xFF62B6E8), "peach" to Color(0xFFFFB38A),
                     "fuchsia" to Color(0xFFE84393), "slate" to Color(0xFF78909C)
-                )
+                    )
+                }
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -2521,7 +2527,8 @@ private fun SettingsScreen(
                 }
                 Text("Il colore selezionato aggiorna gli accenti dell’interfaccia. La scelta manuale mette in pausa l’atmosfera automatica.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
                 Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
-                val iconChoices = listOf(
+                val iconChoices = remember {
+                    listOf(
                     Triple("ocean", "Ametista", R.mipmap.ic_launcher),
                     Triple("pearl", "Perla", R.mipmap.ic_launcher_pearl),
                     Triple("graphite", "Grafite", R.mipmap.ic_launcher_graphite),
@@ -2531,7 +2538,8 @@ private fun SettingsScreen(
                     Triple("rose", "Tramonto", R.mipmap.ic_launcher_rose),
                     Triple("orchid", "Orchidea", R.mipmap.ic_launcher_orchid),
                     Triple("starlight", "Stellata", R.mipmap.ic_launcher_starlight)
-                )
+                    )
+                }
                 val selectedIconLabel = iconChoices.firstOrNull { it.first == selectedAppIcon }?.second ?: "Ametista"
                 Column(
                     Modifier.fillMaxWidth()
