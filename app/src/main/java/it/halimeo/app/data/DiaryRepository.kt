@@ -32,7 +32,7 @@ class DiaryRepository(context: Context) {
     private val dao = HaliMeoDatabase.get(appContext).diaryDao()
     private val session = SessionStore(appContext)
     private val photoDir = File(appContext.filesDir, "diary_photos").apply { mkdirs() }
-    private val profilePhotoCache = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
+    // Bound the in-memory profile photo cache to avoid unbounded growth during long sessions.\n    private val profilePhotoCache = object : android.util.LruCache<String, ByteArray>(4 * 1024) {\n        override fun sizeOf(key: String, value: ByteArray): Int = maxOf(1, value.size / 1024)\n    }
     // Per-user locks allow unrelated profile images to download concurrently.
     private val profilePhotoLoadMutexes = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
     val entries: Flow<List<DiaryEntry>> = dao.observeAll()
@@ -449,7 +449,7 @@ class DiaryRepository(context: Context) {
                 val bytes = ApiClient.api.downloadProfilePhoto("Bearer $token", userId).use { response ->
                     response.byteStream().use { it.readBytes() }
                 }
-                if (bytes.isNotEmpty()) profilePhotoCache[userId] = bytes
+                if (bytes.isNotEmpty()) profilePhotoCache.put(userId, bytes)
                 bytes
             } catch (cancelled: CancellationException) {
                 throw cancelled
