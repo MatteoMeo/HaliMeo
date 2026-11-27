@@ -21,11 +21,17 @@ object ApiClient {
 
     private fun normalize(url: String) = url.trim().let { if (it.endsWith("/")) it else "$it/" }
 
-    val api: HaliMeoApi
-        get() = Retrofit.Builder()
+    // Retrofit and its service are immutable for the app lifetime: build once,
+    // rather than recreating the Retrofit graph for every API access.
+    private val retrofit: Retrofit by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        Retrofit.Builder()
             .baseUrl(baseUrl())
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(HaliMeoApi::class.java)
+    }
+
+    val api: HaliMeoApi by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        retrofit.create(HaliMeoApi::class.java)
+    }
 }
