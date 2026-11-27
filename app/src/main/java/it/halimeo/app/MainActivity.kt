@@ -298,7 +298,8 @@ private fun haliMeoAtmosphere(key: String): HaliMeoAtmosphere? = when (key) {
 
 @Composable
 private fun haliMeoAnimatedAtmosphere(key: String): HaliMeoAtmosphere? {
-    val target = haliMeoAtmosphere(key) ?: return null
+    // Immutable preset lookup is memoized per key to avoid recreating palette objects.
+    val target = remember(key) { haliMeoAtmosphere(key) } ?: return null
     // Animate only the short transition between presets. Previously each
     // preset change triggered a near-full-interval animation on four colours;
     // that kept the entire Compose tree invalidating for 13–118 seconds.
@@ -524,7 +525,7 @@ private val TextPrimary = Color(0xFFF5F7FA)
     val staticFontRoundness = 28f
     // Keep the same hand-tuned palette in both modes: only luminance and surface
     // hierarchy change, while the user's selected accent remains untouched.
-    val scheme = if (darkTheme) {
+    val scheme = remember(darkTheme) { if (darkTheme) {
         darkColorScheme(
             primary = Mint, onPrimary = Color(0xFF102A3A), secondary = Color(0xFF61D9E8), onSecondary = Color(0xFF06272D),
             background = Color(0xFF090B12), onBackground = Color(0xFFF5F3FA),
@@ -540,7 +541,7 @@ private val TextPrimary = Color(0xFFF5F7FA)
             surfaceVariant = Color(0xFFECE7F4), onSurfaceVariant = Color(0xFF625D70),
             outline = Color(0xFFB9B1C8), surfaceTint = Mint
         )
-    }
+    } }
     val atmosphere = haliMeoAnimatedAtmosphere(customBackgroundColorState.value)
     val backgroundAccent = atmosphere?.primary ?: when (customBackgroundColorState.value) {
         "blue" -> Color(0xFF3E91FF)
@@ -569,11 +570,13 @@ private val TextPrimary = Color(0xFFF5F7FA)
         "slate" -> Color(0xFF78909C)
         else -> scheme.primary
     }
-    val adaptiveScheme = scheme.copy(
-        primary = backgroundAccent,
-        secondary = atmosphere?.secondary ?: backgroundAccent.copy(alpha = 0.88f),
-        tertiary = atmosphere?.secondary ?: scheme.tertiary
-    )
+    val adaptiveScheme = remember(scheme, backgroundAccent, atmosphere?.secondary) {
+        scheme.copy(
+            primary = backgroundAccent,
+            secondary = atmosphere?.secondary ?: backgroundAccent.copy(alpha = 0.88f),
+            tertiary = atmosphere?.secondary ?: scheme.tertiary
+        )
+    }
     // Material 3 Expressive supplies the expressive motion system and updated component defaults.
     MaterialExpressiveTheme(
             colorScheme = adaptiveScheme,
