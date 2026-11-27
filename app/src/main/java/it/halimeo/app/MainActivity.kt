@@ -326,11 +326,14 @@ private val OneUiMotionEasing = CubicBezierEasing(0.22f, 0.25f, 0f, 1f)
 @Composable private fun frostedGlassBrush(): Brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.065f), Color.Transparent, MaterialTheme.colorScheme.primary.copy(alpha = 0.075f)))
 @Composable private fun isHaliMeoDark(): Boolean = when (appThemeModeState.value) { "light" -> false; "system" -> isSystemInDarkTheme(); else -> true }
 @Composable
-private fun haliMeoVisualTokens(): HaliMeoVisualTokens = HaliMeoVisualTokens.create(
-    accent = MaterialTheme.colorScheme.primary,
-    dark = isHaliMeoDark(),
-    reduceEffects = reduceStaticEffectsState.value
-)
+private fun haliMeoVisualTokens(): HaliMeoVisualTokens {
+    val accent = MaterialTheme.colorScheme.primary
+    val dark = isHaliMeoDark()
+    val reduceEffects = reduceStaticEffectsState.value
+    return remember(accent, dark, reduceEffects) {
+        HaliMeoVisualTokens.create(accent = accent, dark = dark, reduceEffects = reduceEffects)
+    }
+}
 
 @Composable
 private fun frostedEdgeColor(): Color = haliMeoVisualTokens().outline
@@ -2407,7 +2410,7 @@ private fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(atmosphereOptions, key = { it.first }) { option ->
-                        val colors = haliMeoAtmosphere(option.first)!!
+                        val colors = remember(option.first) { haliMeoAtmosphere(option.first)!! }
                         Column(
                             modifier = Modifier.width(86.dp).clip(RoundedCornerShape(20.dp))
                                 .clickable {
