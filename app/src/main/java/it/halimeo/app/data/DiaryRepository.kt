@@ -33,7 +33,8 @@ class DiaryRepository(context: Context) {
     private val session = SessionStore(appContext)
     private val photoDir = File(appContext.filesDir, "diary_photos").apply { mkdirs() }
     private val profilePhotoCache = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
-    private val profilePhotoLoadMutex = Mutex()
+    // Per-user locks allow unrelated profile images to download concurrently.
+    private val profilePhotoLoadMutexes = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
     val entries: Flow<List<DiaryEntry>> = dao.observeAll()
 
     private fun importPhoto(uri: String, id: String): String {
@@ -441,7 +442,7 @@ class DiaryRepository(context: Context) {
     }
 
     suspend fun loadProfilePhotoBytes(userId: String): ByteArray? =
-        profilePhotoLoadMutex.withLock {
+        profilePhotoLoadMutexes.computeIfAbsent(userId) { Mutex() }.withLock {
             profilePhotoCache[userId]?.let { return@withLock it }
             try {
                 val token = session.token() ?: return@withLock null
