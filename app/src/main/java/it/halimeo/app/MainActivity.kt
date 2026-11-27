@@ -2367,8 +2367,10 @@ private fun SettingsScreen(
                         onValueChange = {
                             ambientIntensity = it
                             ambientLightState.floatValue = it
+                        },
+                        onValueChangeFinished = {
                             ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
-                                .edit().putFloat("ambient_light_intensity", it).apply()
+                                .edit().putFloat("ambient_light_intensity", ambientIntensity).apply()
                         },
                         valueRange = 0f..1f,
                         modifier = Modifier.weight(1f).height(34.dp),
@@ -2398,11 +2400,11 @@ private fun SettingsScreen(
                     "lavender_mist" to "Lavanda",
                     "emerald" to "Smeraldo"
                 )
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    atmosphereOptions.forEach { option ->
+                    items(atmosphereOptions, key = { it.first }) { option ->
                         val colors = haliMeoAtmosphere(option.first)!!
                         Column(
                             modifier = Modifier.width(86.dp).clip(RoundedCornerShape(20.dp))
@@ -2475,11 +2477,11 @@ private fun SettingsScreen(
                     "sky" to Color(0xFF62B6E8), "peach" to Color(0xFFFFB38A),
                     "fuchsia" to Color(0xFFE84393), "slate" to Color(0xFF78909C)
                 )
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    backgroundOptions.forEach { option ->
+                    items(backgroundOptions, key = { it.first }) { option ->
                         val swatch = accentSwatches[option.first] ?: MaterialTheme.colorScheme.primary
                         Column(
                             modifier = Modifier.width(64.dp).clip(RoundedCornerShape(16.dp))
