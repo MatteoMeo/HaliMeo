@@ -1,0 +1,38 @@
+name: HaliMeo Alpha Release Retention
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  cleanup:
+    name: Mantieni le ultime due release Alpha
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rimuovi le release Alpha superate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          releases="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100")"
+          old_tags="$(printf '%s' "$releases" | jq -r '
+            [.[] | select(.tag_name | test("^alpha-v1\\.1\\.0-build[0-9]+$") or test("^alpha-build-[0-9]+$"))]
+            | sort_by(.tag_name | capture("(?<n>[0-9]+)$").n | tonumber)
+            | reverse | .[2:][] | .tag_name
+          ')"
+          if [ -z "$old_tags" ]; then
+            echo "Nessuna release Alpha da rimuovere."
+            exit 0
+          fi
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            echo "Rimuovo release superata: $tag"
+            gh release delete "$tag" --cleanup-tag --yes
+          done <<< "$old_tags"
+          echo "Pulizia completata; restano le due Alpha più recenti."

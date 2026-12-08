@@ -119,7 +119,7 @@ private fun updateApkFile(context: Context, name: String) =
  */
 internal fun cleanupInstalledUpdateApks(context: Context) {
     val directory = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
-    val releaseApk = Regex("""HaliMeo-.*-build(\d+)-debug\.apk""", RegexOption.IGNORE_CASE)
+    val releaseApk = Regex("""HaliMeo-.*-build(\d+)(?:-debug)?\.apk""", RegexOption.IGNORE_CASE)
     val installedCode = BuildConfig.VERSION_CODE.toLong()
     runCatching {
         directory.listFiles()?.forEach { file ->
@@ -555,7 +555,7 @@ internal suspend fun fetchLatestRelease(channel: String): HaliMeoRelease? {
         if (item.optBoolean("draft", false)) continue
         val pre = item.optBoolean("prerelease", false)
         val tag = item.optString("tag_name")
-        val matches = if (channel == "alpha") pre && tag.startsWith("alpha-build-") else !pre && tag.startsWith("stable-build-")
+        val matches = if (channel == "alpha") pre && (tag.startsWith("alpha-v1.1.0-build") || tag.startsWith("alpha-build-")) else !pre && tag.startsWith("stable-build-")
         if (!matches) continue
         val assets = item.optJSONArray("assets") ?: continue
         for (j in 0 until assets.length()) {

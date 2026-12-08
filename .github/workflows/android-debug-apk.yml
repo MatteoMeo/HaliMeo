@@ -1,4 +1,4 @@
-name: Build HaliMeo debug APK
+name: HaliMeo Alpha Release
 
 on:
   push:
@@ -82,20 +82,38 @@ jobs:
           echo "HALIMEO_SIGNING_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
           echo "HALIMEO_SIGNING_CERT_SHA256=$FINGERPRINT" >> "$GITHUB_ENV"
 
+      - name: Ripristina la distribuzione Gradle
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: halimeo-gradle-wrapper-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+
+      # Gradle rivalida gli input e riutilizza solo gli output ancora validi.
+      - name: Ripristina gli output Android e la configuration cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/build
+            build
+            .gradle/configuration-cache
+          key: halimeo-android-build-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle.kts', 'app/build.gradle.kts') }}-${{ github.run_id }}
+          restore-keys: |
+            halimeo-android-build-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle.kts', 'app/build.gradle.kts') }}-
+
       - name: Configura Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Compila APK debug
+      - name: Compila APK Alpha
         env:
           HALIMEO_VERSION_CODE: ${{ github.run_number }}
-          HALIMEO_VERSION_NAME: 1.0.${{ github.run_number }}
+          HALIMEO_VERSION_NAME: 1.1.0-alpha.${{ github.run_number }}
         # Una sola invocazione Gradle: setup-gradle gestisce la cache della Gradle User Home,
         # mentre caching e parallelismo sono già configurati in gradle.properties.
-        run: bash ./gradlew -PHALIMEO_VERSION_CODE="$HALIMEO_VERSION_CODE" -PHALIMEO_VERSION_NAME="$HALIMEO_VERSION_NAME" assembleDebug
+        run: bash ./gradlew --configuration-cache --configuration-cache-problems=warn --build-cache --parallel --max-workers=2 -PHALIMEO_VERSION_CODE="$HALIMEO_VERSION_CODE" -PHALIMEO_VERSION_NAME="$HALIMEO_VERSION_NAME" assembleDebug
 
       - name: Verifica la firma e prepara l'APK versionato
         env:
-          HALIMEO_VERSION_NAME: 1.0.${{ github.run_number }}
+          HALIMEO_VERSION_NAME: 1.1.0-alpha.${{ github.run_number }}
           HALIMEO_VERSION_CODE: ${{ github.run_number }}
           HALIMEO_SIGNING_STORE_PASSWORD: ${{ secrets.HALIMEO_SIGNING_STORE_PASSWORD }}
           HALIMEO_SIGNING_KEY_PASSWORD: ${{ secrets.HALIMEO_SIGNING_KEY_PASSWORD }}
@@ -132,7 +150,7 @@ jobs:
             echo "APK:     $APK_CERT_SHA256"
             exit 1
           fi
-          cp "$SIGNED_APK" "HaliMeo-${HALIMEO_VERSION_NAME}-build${HALIMEO_VERSION_CODE}-debug.apk"
+          cp "$SIGNED_APK" "HaliMeo-${HALIMEO_VERSION_NAME}-build${HALIMEO_VERSION_CODE}.apk"
           echo "Firma verificata: l’APK usa la chiave Alpha persistente."
 
       - name: Individua l'ultimo APK Alpha pubblicato con successo
@@ -163,16 +181,16 @@ jobs:
           PREVIOUS_BUILD_SHA: ${{ steps.previous-build.outputs.sha }}
           CURRENT_SHA: ${{ github.sha }}
           BUILD_NUMBER: ${{ github.run_number }}
-          VERSION_NAME: 1.0.${{ github.run_number }}
+          VERSION_NAME: 1.1.0-alpha.${{ github.run_number }}
           RELEASE_CHANNEL: Alpha
         run: python3 .github/scripts/generate_changelog.py
 
       - name: Carica gli artefatti della build
         uses: actions/upload-artifact@v4
         with:
-          name: halimeo-${{ github.run_number }}-debug-apk
+          name: halimeo-alpha-${{ github.run_number }}
           path: |
-            HaliMeo-*-build*-debug.apk
+            HaliMeo-*-build*.apk
             CHANGELOG.md
           if-no-files-found: error
           retention-days: 14
@@ -180,59 +198,11 @@ jobs:
       - name: Pubblica la release Alpha dedicata
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: alpha-build-${{ github.run_number }}
-          name: HaliMeo Alpha ${{ github.run_number }} · v1.0.${{ github.run_number }}
+          tag_name: alpha-v1.1.0-build${{ github.run_number }}
+          name: HaliMeo Alpha ${{ github.run_number }} · v1.1.0-alpha.${{ github.run_number }}
           body_path: CHANGELOG.md
           prerelease: true
           make_latest: false
           files: |
-            HaliMeo-*-build*-debug.apk
+            HaliMeo-*-build*.apk
             CHANGELOG.md
-
-      - name: Mantieni solo le ultime due release Alpha
-        if: ${{ success() }}
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "Controllo le release Alpha pubblicate..."
-          RELEASES_JSON="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100")"
-          OLD_TAGS="$(printf '%s' "$RELEASES_JSON" | jq -r '[.[] | select(.tag_name | startswith("alpha-build-"))] | sort_by(.created_at) | reverse | .[2:][] | .tag_name')"
-          if [ -z "$OLD_TAGS" ]; then
-            echo "Ci sono al massimo due release Alpha: nessuna da eliminare."
-            exit 0
-          fi
-          while IFS= read -r TAG_NAME; do
-            [ -n "$TAG_NAME" ] || continue
-            echo "Elimino release Alpha precedente: $TAG_NAME"
-            gh release delete "$TAG_NAME" --cleanup-tag --yes
-          done <<< "$OLD_TAGS"
-          echo "Pulizia release Alpha completata: restano le due più recenti."
-
-      - name: Elimina i vecchi artefatti delle build Alpha
-        if: success()
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CURRENT_RUN_ID: ${{ github.run_id }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "Cerco gli artefatti Alpha precedenti da eliminare..."
-          ARTIFACT_IDS="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
-            --jq '.artifacts[] | select(.name | startswith("halimeo-") and endswith("-debug-apk")) | select((.workflow_run.id | tostring) != env.CURRENT_RUN_ID) | .id')"
-          if [ -z "$ARTIFACT_IDS" ]; then
-            echo "Nessun vecchio artefatto Alpha da eliminare."
-            exit 0
-          fi
-          while IFS= read -r ARTIFACT_ID; do
-            [ -n "$ARTIFACT_ID" ] || continue
-            if gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/$ARTIFACT_ID"; then
-              echo "Eliminato artefatto precedente: $ARTIFACT_ID"
-            else
-              echo "::warning::Impossibile eliminare l'artefatto $ARTIFACT_ID"
-            fi
-          done <<< "$ARTIFACT_IDS"
-          echo "Pulizia degli artefatti Alpha completata."
