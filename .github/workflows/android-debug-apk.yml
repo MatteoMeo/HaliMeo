@@ -105,6 +105,9 @@ jobs:
 
       - name: Configura Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          # Allow feature-branch builds to persist the Kotlin/Compose plugin cache.
+          cache-read-only: false
 
       - name: Compila APK Alpha
         env:
