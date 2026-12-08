@@ -24,7 +24,6 @@ import it.halimeo.app.ui.backgrounds.*
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Build
 import android.webkit.*
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -149,10 +148,8 @@ private val appThemeModeState = mutableStateOf("dark")
         (context as? ComponentActivity)?.window?.let { window ->
             window.navigationBarColor = android.graphics.Color.TRANSPARENT
             window.statusBarColor = android.graphics.Color.TRANSPARENT
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                window.isNavigationBarContrastEnforced = false
-                window.isStatusBarContrastEnforced = false
-            }
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
             WindowInsetsControllerCompat(window, window.decorView).apply {
                 isAppearanceLightNavigationBars = !darkTheme
                 isAppearanceLightStatusBars = !darkTheme
@@ -294,19 +291,15 @@ class MainActivity:ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
         window.statusBarColor = android.graphics.Color.TRANSPARENT
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-            window.isStatusBarContrastEnforced = false
-        }
+        window.isNavigationBarContrastEnforced = false
+        window.isStatusBarContrastEnforced = false
         // Leave refresh-rate selection to Android by default. Samsung can then
         // switch dynamically between 120/96/90/60Hz based on content and power.
         lastSyncAtState.value = getSharedPreferences("halimeo_preferences", MODE_PRIVATE).getLong("last_sync_at", 0L)
         setContent { HaliMeoTheme { HaliMeoRoot() } }
         // Ask for notification permission once on first launch, before login.
         // Update discovery and notification actions do not depend on an account session.
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             val prefs = getSharedPreferences("halimeo_preferences", MODE_PRIVATE)
             if (!prefs.getBoolean("update_notifications_permission_requested", false)) {
                 prefs.edit().putBoolean("update_notifications_permission_requested", true).apply()
