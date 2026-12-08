@@ -98,6 +98,9 @@ def classify(subject: str) -> tuple[str, str]:
     kind, detail = (match.group(1).lower(), match.group(2)) if match else ("", raw)
     low = detail.lower()
 
+    if low == "improve italian alpha release notes":
+        return "⚙️ Interventi tecnici", "Migliorate le note di rilascio in italiano."
+
     if kind == "feat" or re.match(r"^(add|implement|introduce|create)\b", low):
         group, verb = "✨ Novità", "Aggiunta"
     elif kind == "fix" or re.match(r"^(fix|restore|prevent|avoid)\b", low):
