@@ -143,21 +143,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-private suspend fun decodeDiaryPhoto(
-    context: android.content.Context,
-    entryId: String,
-    uri: String?,
-    maxDimension: Int,
-    repo: DiaryRepository
-): android.graphics.Bitmap? {
-    if (uri.isNullOrBlank()) return null
-    return if (uri.startsWith(REMOTE_PHOTO_PREFIX)) {
-        decodeRemoteScaledBitmap(uri, maxDimension) { repo.loadRemotePhotoBytes(entryId, maxDimension) }
-    } else {
-        decodeMemoryPhoto(context, uri, maxDimension)
-    }
-}
-
 private val Ink = Color.Black
 private val Panel = Color(0xFF0D1420)
 private val Mint = Color(0xFF3E91FF)
