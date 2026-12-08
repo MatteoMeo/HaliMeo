@@ -3,6 +3,7 @@ package it.halimeo.app
 import it.halimeo.app.feature.auth.requestGoogleCredential
 
 import it.halimeo.app.feature.auth.authTextFieldColors
+import it.halimeo.app.feature.auth.haliMeoAuthBackdrop
 
 import it.halimeo.app.feature.auth.InviteActivationScreen
 
@@ -203,30 +204,7 @@ private val profilePhotoRefreshState = mutableStateOf(0)
 private val reduceAnimationsState = mutableStateOf(false)
 private val reduceStaticEffectsState = mutableStateOf(false)
 private val appThemeModeState = mutableStateOf("dark")
-@Composable
-private fun haliMeoAuthBackdrop(): Brush {
-    val colors = MaterialTheme.colorScheme
-    val atmosphere = haliMeoAnimatedAtmosphere(customBackgroundColorState.value, reduceAnimationsState.value)
-    val accent = atmosphere?.primary ?: colors.primary
-    val secondary = atmosphere?.secondary ?: colors.secondary
-    return if (isHaliMeoDark()) {
-        val top = atmosphere?.top ?: Color(0xFF080D19)
-        val bottom = atmosphere?.bottom ?: Color(0xFF080D17)
-        Brush.linearGradient(
-            0f to top,
-            0.24f to accent.copy(alpha = 0.30f).compositeOver(top),
-            0.52f to secondary.copy(alpha = 0.26f).compositeOver(top),
-            0.76f to accent.copy(alpha = 0.22f).compositeOver(bottom),
-            1f to bottom
-        )
-    } else {
-        Brush.linearGradient(
-            0f to accent.copy(alpha = 0.18f).compositeOver(Color(0xFFF0F2FA)),
-            0.48f to secondary.copy(alpha = 0.16f).compositeOver(Color(0xFFE8ECF7)),
-            1f to Color(0xFFF8F8FC)
-        )
-    }
-}
+
 private val TextPrimary = Color(0xFFF5F7FA)
 
 
@@ -2751,7 +2729,7 @@ private fun AuthScreen(
     val dark = isHaliMeoDark()
 
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(haliMeoAuthBackdrop()).prismalGlassLayer(prismalBackdrop).hazeSource(authHaze)) {
+        Box(Modifier.fillMaxSize().background(haliMeoAuthBackdrop(customBackgroundColorState.value, reduceAnimationsState.value, isHaliMeoDark())).prismalGlassLayer(prismalBackdrop).hazeSource(authHaze)) {
         // Layered, theme-aware ambient waves inspired by the concept artwork.
         val atmosphere = haliMeoAnimatedAtmosphere(customBackgroundColorState.value, reduceAnimationsState.value)
         val waveA = atmosphere?.primary ?: accent
