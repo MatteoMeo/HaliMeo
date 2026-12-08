@@ -1,5 +1,7 @@
 package it.halimeo.app
 
+import it.halimeo.app.ui.components.navigation.FloatingNavItem
+
 import it.halimeo.app.core.time.*
 import it.halimeo.app.feature.diary.*
 
@@ -1160,15 +1162,15 @@ class MainActivity:ComponentActivity() {
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            FloatingNavItem(Modifier.weight(1f), primaryTab == 0, "Diario", Icons.Default.Book) {
+                            FloatingNavItem(Modifier.weight(1f), primaryTab == 0, "Diario", Icons.Default.Book, reduceAnimationsState.value) {
                                 navigationFeedbackView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                 selectPrimaryTab(0)
                             }
-                            FloatingNavItem(Modifier.weight(1f), primaryTab == 1, "Viaggi", Icons.Default.FlightTakeoff) {
+                            FloatingNavItem(Modifier.weight(1f), primaryTab == 1, "Viaggi", Icons.Default.FlightTakeoff, reduceAnimationsState.value) {
                                 navigationFeedbackView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                 selectPrimaryTab(1)
                             }
-                            FloatingNavItem(Modifier.weight(1f), primaryTab == 2, "Impostazioni", Icons.Default.Settings) {
+                            FloatingNavItem(Modifier.weight(1f), primaryTab == 2, "Impostazioni", Icons.Default.Settings, reduceAnimationsState.value) {
                                 navigationFeedbackView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                 selectPrimaryTab(2)
                             }
@@ -1224,39 +1226,6 @@ class MainActivity:ComponentActivity() {
  * Subtle Monet-tinted ambient light behind translucent surfaces.
  * The actual content remains crisp; the glow is a separate, non-interactive layer.
  */
-
-@Composable
-private fun FloatingNavItem(
-    modifier: Modifier = Modifier,
-    selected: Boolean,
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    onClick: () -> Unit
-) {
-    val animatedIcon by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else tween(durationMillis = 90),
-        label = "navItemIcon"
-    )
-    val itemScale by animateFloatAsState(
-        targetValue = if (selected) 1.02f else 1f,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else HaliMeoMotion.listSpring(dampingRatio = 0.82f),
-        label = "navItemScale"
-    )
-    val navInteraction = remember { MutableInteractionSource() }
-    Box(
-        modifier = modifier.fillMaxHeight()
-            .graphicsLayer { scaleX = itemScale; scaleY = itemScale }
-            .haliMeoPressScale(navInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.94f, label = "navItemPress")
-            .clip(RoundedCornerShape(50))
-            .clickable(interactionSource = navInteraction, indication = LocalIndication.current, role = androidx.compose.ui.semantics.Role.Tab, onClickLabel = label, onClick = onClick)
-            .padding(4.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = label, modifier = Modifier.size(25.dp), tint = animatedIcon)
-    }
-}
-
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
