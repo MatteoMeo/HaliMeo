@@ -298,6 +298,25 @@ internal fun SettingsScreen(
         }
     }
     Box(Modifier.fillMaxSize()) {
+        if (selectedSettingsPage == "appInfo") {
+            Column(Modifier.fillMaxSize().background(Color.Transparent)) {
+                SettingsRouteHeader(
+                    selectedPage = "appInfo",
+                    onBack = { selectedSettingsPage = null }
+                )
+                Column(
+                    Modifier.weight(1f).fillMaxWidth()
+                        .verticalScroll(settingsScrollState)
+                        .padding(start = 8.dp, end = 8.dp, bottom = 116.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    AppInfoDetails(
+                        activity = activity,
+                        updateCenterRequester = updateCenterRequester
+                    )
+                }
+            }
+        } else {
         Column(Modifier.fillMaxSize().background(Color.Transparent).hazeSource(settingsHaze)) {
         if (selectedSettingsPage != null) {
             SettingsRouteHeader(
@@ -1547,26 +1566,8 @@ internal fun SettingsScreen(
 
         }
 
-        if (selectedSettingsPage == "appInfo") {
-            Column(Modifier.fillMaxSize().background(Color.Transparent)) {
-                SettingsRouteHeader(
-                    selectedPage = "appInfo",
-                    onBack = { selectedSettingsPage = null }
-                )
-                Column(
-                    Modifier.weight(1f).fillMaxWidth()
-                        .verticalScroll(settingsScrollState)
-                        .padding(start = 8.dp, end = 8.dp, bottom = 116.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    AppInfoDetails(
-                        activity = activity,
-                        updateCenterRequester = updateCenterRequester
-                    )
-                }
-            }
         }
-
+        
         if (showDeveloperPinDialog) {
             DeveloperPinDialog(
                 pin = developerPin,
