@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -39,11 +38,9 @@ fun scheduleSpecialDateReminder(context: Context, label: String, date: LocalDate
 class SpecialDateReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Date speciali", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Promemoria per compleanni e date importanti salvate in HaliMeo"
-            })
-        }
+        manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Date speciali", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "Promemoria per compleanni e date importanti salvate in HaliMeo"
+        })
         val label = intent.getStringExtra("label") ?: "Data speciale"
         val date = intent.getStringExtra("date").orEmpty()
         val detail = if (date.isNotBlank()) "Una data importante da ricordare · $date" else "Una data importante da ricordare"
@@ -54,7 +51,7 @@ class SpecialDateReminderReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()
-        if (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        if (context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             manager.notify(47021, notification)
         }
         // Re-arm the annual reminder after today's notification.
