@@ -66,7 +66,7 @@ it.halimeo.app/
 - Utility condivise estratte: `core/time/HaliMeoDateUtils.kt` per parsing/formattazione e date speciali; `core/settings/BackgroundPreferenceUtils.kt` per la lettura compatibile delle preferenze di luminosità; `core/platform/LauncherIconManager.kt` per la gestione degli alias dell'icona launcher.
 - Stili del diario estratti: `feature/diary/DiaryCategoryStyle.kt`; la palette di categoria riceve esplicitamente il tema scuro e non legge più stato globale.
 - Feature Trips: `feature/trips/TripsScreen.kt` e `feature/trips/MissionScreen.kt`; la panoramica riceve colori glass, easing e preferenza animazioni tramite parametri, mentre la pagina WebView è isolata nella feature.
-- Feature Auth: `feature/auth/SocialAuthButton.kt` e `feature/auth/InviteActivationScreen.kt`; l'attivazione invito riceve callback e token visivi come parametri, senza accedere direttamente allo stato globale.
+- Feature Auth: `feature/auth/SocialAuthButton.kt`, `feature/auth/InviteActivationScreen.kt`, `feature/auth/AuthFieldColors.kt` e `feature/auth/GoogleCredentialProvider.kt`; l'attivazione invito riceve callback e token visivi come parametri, mentre l'acquisizione delle credenziali Google è separata dalla UI.
 - `ScaledImageDecoder.kt` resta separato e viene riutilizzato dallo sfondo senza duplicare la cache.
 - `MainActivity.kt` resta il contenitore legacy di schermate e orchestrazione; le schermate complete Settings/Theme Center, Diary e Auth/Login non sono ancora state migrate; la panoramica Trips, la pagina missione e l'attivazione invito sono già state separate.
 - La navbar flottante è ora un componente indipendente: riceve `reduceAnimations` come parametro e non legge preferenze globali.
