@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -59,24 +58,20 @@ internal object HaliMeoUpdateState {
 }
 
 private fun ensureUpdateNotificationChannel(context: Context) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(UPDATE_NOTIFICATION_CHANNEL, "Aggiornamenti HaliMeo", NotificationManager.IMPORTANCE_DEFAULT)
-                .apply { description = "Nuove versioni di HaliMeo" }
-        )
-    }
+    context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+        NotificationChannel(UPDATE_NOTIFICATION_CHANNEL, "Aggiornamenti HaliMeo", NotificationManager.IMPORTANCE_DEFAULT)
+            .apply { description = "Nuove versioni di HaliMeo" }
+    )
 }
 
 private fun notificationsAllowed(context: Context): Boolean =
-    Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
 internal fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
     if (item == null || item.versionCode <= BuildConfig.VERSION_CODE.toLong()) return
     // Keep the permission check in this method: Android Lint must see the
     // runtime guard at the notification call site on Android 13+.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-    ) return
+    if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
     if (item.sha256.isNullOrBlank() || !item.sha256.matches(Regex("[a-fA-F0-9]{64}"))) return
     if (!item.apkUrl.startsWith("https://github.com/") || !item.apkName.matches(Regex("HaliMeo-[A-Za-z0-9._-]+\\.apk", RegexOption.IGNORE_CASE))) return
     ensureUpdateNotificationChannel(context)
@@ -192,7 +187,7 @@ internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
         if (granted) notifyUpdateAvailable(context, release)
     }
     LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed(context)) {
+        if (!notificationsAllowed(context)) {
             notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
     }
@@ -283,7 +278,7 @@ internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
     fun installApk(file: File) {
         try {
             val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileprovider", file)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
+            if (!context.packageManager.canRequestPackageInstalls()) {
                 activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${BuildConfig.APPLICATION_ID}")))
                 status = "Consenti a HaliMeo di installare APK e poi premi Installa. Il download è già pronto."
             } else {
