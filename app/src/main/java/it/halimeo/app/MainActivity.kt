@@ -1502,9 +1502,11 @@ private fun SettingsScreen(
     val settingsAccent = MaterialTheme.colorScheme.primary
     val settingsAuthGlassStyle = remember(settingsAccent) {
         HazeBlurStyle {
-            backgroundColor(Color(0xFF26344B).copy(alpha = 0.80f))
-            colorEffects(listOf(HazeColorEffect.tint(settingsAccent.copy(alpha = 0.055f))))
-            fallbackColorEffect(HazeColorEffect.tint(Color(0xFF202C42).copy(alpha = 0.86f)))
+            // Keep the backdrop blur while avoiding a nearly opaque tint over it.
+            // This reduces compositing overhead without removing the glass effect.
+            backgroundColor(Color(0xFF26344B).copy(alpha = 0.22f))
+            colorEffects(listOf(HazeColorEffect.tint(settingsAccent.copy(alpha = 0.045f))))
+            fallbackColorEffect(HazeColorEffect.tint(Color(0xFF202C42).copy(alpha = 0.34f)))
         }
     }
 
