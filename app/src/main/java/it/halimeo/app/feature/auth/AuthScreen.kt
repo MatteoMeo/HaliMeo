@@ -1,5 +1,8 @@
 package it.halimeo.app.feature.auth
 
+import it.halimeo.app.MainActivity
+import it.halimeo.app.R
+
 import it.halimeo.app.core.time.*
 import it.halimeo.app.feature.diary.*
 import it.halimeo.app.ui.backgrounds.*

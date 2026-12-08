@@ -610,7 +610,8 @@ class MainActivity:ComponentActivity() {
                             surfaceColor = frostedSurfaceColor(),
                             strongSurfaceColor = frostedSurfaceStrongColor(),
                             popupSurfaceColor = haliMeoPopupSurfaceColor(),
-                            textFieldColors = haliMeoTextFieldColors()
+                            textFieldColors = haliMeoTextFieldColors(),
+                            profilePhotoRefresh = profilePhotoRefreshState.value
                         )
                         1 -> TripsScreen(
                             onOpenMonaco = { nav.navigate("tripMonaco") },

@@ -79,7 +79,8 @@ internal fun DiaryScreen(
     surfaceColor: Color,
     strongSurfaceColor: Color,
     popupSurfaceColor: Color,
-    textFieldColors: TextFieldColors
+    textFieldColors: TextFieldColors,
+    profilePhotoRefresh: Int = 0
 ) {
     var query by remember { mutableStateOf("") }
     var searchExpanded by remember { mutableStateOf(false) }
@@ -533,7 +534,7 @@ internal fun DiaryScreen(
                         val social = socialEntries[entry.id]
                         val authorId = social?.authorId?.takeIf { it.isNotBlank() } ?: currentUserId
                         val authorAvatar by produceState<android.graphics.Bitmap?>(
-                            initialValue = null, authorId, repo, profilePhotoRefreshState.value
+                            initialValue = null, authorId, repo, profilePhotoRefresh
                         ) {
                             value = if (authorId.isBlank()) null else runCatching {
                                 repo.loadProfilePhotoBytes(authorId)?.let { bytes ->

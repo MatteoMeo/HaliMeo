@@ -1,5 +1,13 @@
 package it.halimeo.app.feature.settings
 
+import it.halimeo.app.BuildConfig
+import it.halimeo.app.MainActivity
+import it.halimeo.app.R
+import it.halimeo.app.UpdateCenterCard
+import it.halimeo.app.decodeScaledBitmap
+import it.halimeo.app.scheduleSpecialDateReminder
+import it.halimeo.app.haliMeoPressScale
+
 import it.halimeo.app.feature.auth.requestGoogleCredential
 import it.halimeo.app.core.platform.applyLauncherIcon
 import it.halimeo.app.core.settings.readBackgroundBrightness
@@ -1682,5 +1690,6 @@ internal fun SettingsScreen(
     }
 }
 
+}
 }
 }

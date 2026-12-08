@@ -1,5 +1,7 @@
 package it.halimeo.app.feature.trips
 
+import androidx.compose.foundation.verticalScroll
+
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween

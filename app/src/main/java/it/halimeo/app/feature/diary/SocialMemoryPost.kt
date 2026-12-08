@@ -62,7 +62,7 @@ internal fun SocialMemoryPost(
     var showHeartBurst by remember(entry.id) { mutableStateOf(false) }
     val heartBurstScale by animateFloatAsState(
         targetValue = if (showHeartBurst) 1f else 0.42f,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else spring(dampingRatio = 0.55f, stiffness = 340f),
+        animationSpec = if (reduceAnimations) tween(0) else spring(dampingRatio = 0.55f, stiffness = 340f),
         label = "socialHeartBurstScale"
     )
     LaunchedEffect(showHeartBurst) {
@@ -77,18 +77,18 @@ internal fun SocialMemoryPost(
     Column(
         modifier.fillMaxWidth()
             // Keep the feed card's measured height stable while likes/comments update.
-            .shadow(if (isHaliMeoDark()) 9.dp else 4.dp, cardShape)
+            .shadow(if (dark) 9.dp else 4.dp, cardShape)
             .clip(cardShape)
             .background(
                 Brush.linearGradient(
                     listOf(
                         strongSurfaceColor.copy(alpha = 0.98f),
                         surfaceColor.copy(alpha = 0.96f),
-                        frostedSurfaceStrongColor().copy(alpha = 0.99f)
+                        strongSurfaceColor.copy(alpha = 0.99f)
                     )
                 )
             )
-            .border(1.dp, accent.copy(alpha = if (isHaliMeoDark()) 0.22f else 0.14f), cardShape)
+            .border(1.dp, accent.copy(alpha = if (dark) 0.22f else 0.14f), cardShape)
     ) {
         if (photo != null && photoImage != null) {
             // Immersive editorial cover: original photo stays fully visible in front,
@@ -256,7 +256,7 @@ internal fun SocialMemoryPost(
                 Modifier.fillMaxWidth().heightIn(min = 230.dp)
                     .background(
                         Brush.linearGradient(
-                            listOf(accent.copy(alpha = 0.42f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.26f), frostedSurfaceStrongColor())
+                            listOf(accent.copy(alpha = 0.42f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.26f), strongSurfaceColor)
                         )
                     ).clickable(onClick = onOpen)
             ) {
