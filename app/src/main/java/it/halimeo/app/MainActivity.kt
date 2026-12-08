@@ -1654,12 +1654,7 @@ private fun SettingsScreen(
         animationSpec = if (reduceAnimationsState.value) tween(0) else tween(90, easing = OneUiMotionEasing),
         label = "settingsTitleScale"
     )
-    Column(
-        Modifier.fillMaxSize()
-            .background(Color.Transparent)
-            .prismalGlassLayer(settingsPrismalBackdrop)
-            .hazeSource(settingsHaze)
-    ) {
+    Column(Modifier.fillMaxSize().background(Color.Transparent).hazeSource(settingsHaze)) {
         // A dedicated route header replaces accordion toggles with clear page navigation.
         Row(
             Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 20.dp, bottom = 8.dp),
