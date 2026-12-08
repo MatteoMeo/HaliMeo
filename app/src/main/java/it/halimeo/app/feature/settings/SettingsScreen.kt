@@ -1515,29 +1515,10 @@ internal fun SettingsScreen(
                 }
                 }
                 if (selectedSettingsPage == "appInfo") {
-                    Column(
-                        Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Developer", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
-                            Text("MatteoMeo", color = primaryText, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Versione build", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
-                            Text("${BuildConfig.VERSION_CODE}", color = primaryText, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Canale", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
-                            Text(if (BuildConfig.DEBUG) "Debug" else "Alpha", color = primaryText, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Text("Package: ${BuildConfig.APPLICATION_ID}", color = secondaryText, style = MaterialTheme.typography.labelSmall)
-                        Text("Diario privato condiviso · Android API 37", color = secondaryText, style = MaterialTheme.typography.labelSmall)
-                        Box(Modifier.fillMaxWidth().bringIntoViewRequester(updateCenterRequester)) {
-                            UpdateCenterCard(activity)
-                        }
-                    }
+                    AppInfoDetails(
+                        activity = activity,
+                        updateCenterRequester = updateCenterRequester
+                    )
                 }
             }
         }
