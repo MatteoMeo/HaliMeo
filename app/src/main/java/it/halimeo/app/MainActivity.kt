@@ -2275,6 +2275,35 @@ private fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("PERSONALIZZA IL VETRO", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
                 Text("Colori, atmosfera e fluidità del vostro spazio.", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
+                var themeCenterTab by remember { mutableStateOf("atmosphere") }
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(frostedSurfaceColor(), RoundedCornerShape(22.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.32f), RoundedCornerShape(22.dp))
+                        .padding(4.dp),
+                    space = 3.dp
+                ) {
+                    listOf("atmosphere" to "Atmosfera", "colors" to "Colori", "fluidity" to "Fluidità").forEachIndexed { index, item ->
+                        SegmentedButton(
+                            selected = themeCenterTab == item.first,
+                            onClick = {
+                                settingsFeedbackView.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                                themeCenterTab = item.first
+                            },
+                            shape = SegmentedButtonDefaults.itemShape(index, 3, RoundedCornerShape(16.dp)),
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
+                                activeContentColor = MaterialTheme.colorScheme.onSurface,
+                                activeBorderColor = Color.Transparent,
+                                inactiveContainerColor = Color.Transparent,
+                                inactiveContentColor = secondaryText,
+                                inactiveBorderColor = Color.Transparent
+                            )
+                        ) { Text(item.second, maxLines = 1, fontWeight = if (themeCenterTab == item.first) FontWeight.SemiBold else FontWeight.Medium) }
+                    }
+                }
+                if (themeCenterTab == "atmosphere") {
                 LaunchedEffect(Unit) {
                     if (appThemeModeState.value != "dark") {
                         appThemeModeState.value = "dark"
@@ -2458,6 +2487,8 @@ private fun SettingsScreen(
                     }
                 }
                 Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                }
+                if (themeCenterTab == "colors") {
                 Text("Colore d’accento", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 val backgroundOptions = remember {
                     listOf(
@@ -2650,6 +2681,8 @@ private fun SettingsScreen(
                 }
                 Text("Il launcher potrebbe aggiornare l’icona dopo qualche secondo.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
                 Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                }
+                if (themeCenterTab == "fluidity") {
                 Text("Fluidità", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 val prefs = ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
                 var selectedRefreshRate by remember { mutableIntStateOf(prefs.getInt("preferred_refresh_rate", 0)) }
@@ -2724,6 +2757,7 @@ private fun SettingsScreen(
                     ))
                 }
                 Text("Riduce gli effetti di sfocatura per privilegiare leggibilità e prestazioni.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
+                    }
                     }
                 }
             }
