@@ -1442,55 +1442,40 @@ internal fun SettingsScreen(
 
         }
 
-        if (selectedSettingsPage == null || selectedSettingsPage == "appInfo") {
-        val appInfoInteraction = remember { MutableInteractionSource() }
-        Card(
-            modifier = Modifier.fillMaxWidth()
-                .haliMeoPressScale(appInfoInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsAppInfoPress")
-                
-                .then(if (selectedSettingsPage == "appInfo") Modifier
-                .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
-                .drawPrismalGlass(
-                    backdrop = settingsPrismalBackdrop,
-                    shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
-                    effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
-                    onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
-                    }
-                )
-            else Modifier)
-                .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
-                .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
-                .clickable(enabled = selectedSettingsPage == null, interactionSource = appInfoInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appInfo" }
-                .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
-                ,
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (selectedSettingsPage == null) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (selectedSettingsPage == null) {
+            val appInfoInteraction = remember { MutableInteractionSource() }
+            Card(
+                modifier = Modifier.fillMaxWidth()
+                    .haliMeoPressScale(appInfoInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsAppInfoPress")
+                    .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
+                    .clickable(interactionSource = appInfoInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appInfo" }
+                    .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp)),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)) {
                         SettingsCategoryIcon(Icons.Default.Info, Color(0xFF399FC5))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("INFORMAZIONI APP", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        Text("Dettagli di HaliMeo e della build installata", color = secondaryText, style = MaterialTheme.typography.bodySmall)
+                        Text("Versione, dettagli e aggiornamenti", color = secondaryText, style = MaterialTheme.typography.bodySmall)
                     }
                     Text("v${BuildConfig.VERSION_NAME}", color = accentText, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Informazioni app", tint = accentText)
                 }
-                }
-                if (selectedSettingsPage == "appInfo") {
-                    AppInfoDetails(
-                        activity = activity,
-                        updateCenterRequester = updateCenterRequester
-                    )
-                }
             }
-        }
-
+        } else if (selectedSettingsPage == "appInfo") {
+            AppInfoDetails(
+                activity = activity,
+                updateCenterRequester = updateCenterRequester
+            )
         }
 
         if (isOwner == true && (selectedSettingsPage == null || selectedSettingsPage == "developer")) {
