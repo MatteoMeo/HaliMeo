@@ -1,7 +1,7 @@
 package it.halimeo.app
 
 import it.halimeo.app.ui.components.SettingsCategoryIcon
-import it.halimeo.app.ui.backgrounds.HaliMeoAmbientBackdrop
+import it.halimeo.app.ui.backgrounds.*
 
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -389,7 +389,7 @@ private val appThemeModeState = mutableStateOf("dark")
 @Composable
 private fun haliMeoAuthBackdrop(): Brush {
     val colors = MaterialTheme.colorScheme
-    val atmosphere = haliMeoAnimatedAtmosphere(customBackgroundColorState.value)
+    val atmosphere = haliMeoAnimatedAtmosphere(customBackgroundColorState.value, reduceAnimationsState.value)
     val accent = atmosphere?.primary ?: colors.primary
     val secondary = atmosphere?.secondary ?: colors.secondary
     return if (isHaliMeoDark()) {
@@ -481,7 +481,7 @@ private val TextPrimary = Color(0xFFF5F7FA)
             outline = Color(0xFFB9B1C8), surfaceTint = Mint
         )
     } }
-    val atmosphere = haliMeoAnimatedAtmosphere(customBackgroundColorState.value)
+    val atmosphere = haliMeoAnimatedAtmosphere(customBackgroundColorState.value, reduceAnimationsState.value)
     val backgroundAccent = atmosphere?.primary ?: when (customBackgroundColorState.value) {
         "blue" -> Color(0xFF3E91FF)
         "lavender" -> Color(0xFF8878FF)
@@ -2158,7 +2158,7 @@ private fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                val activeAtmosphere = haliMeoAnimatedAtmosphere(backgroundColor)
+                val activeAtmosphere = haliMeoAnimatedAtmosphere(backgroundColor, reduceAnimationsState.value)
                 Box(
                     Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(26.dp))
                         .background(
@@ -3210,7 +3210,7 @@ private fun AuthScreen(
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(haliMeoAuthBackdrop()).prismalGlassLayer(prismalBackdrop).hazeSource(authHaze)) {
         // Layered, theme-aware ambient waves inspired by the concept artwork.
-        val atmosphere = haliMeoAnimatedAtmosphere(customBackgroundColorState.value)
+        val atmosphere = haliMeoAnimatedAtmosphere(customBackgroundColorState.value, reduceAnimationsState.value)
         val waveA = atmosphere?.primary ?: accent
         val waveB = atmosphere?.secondary ?: MaterialTheme.colorScheme.secondary
         val waveC = MaterialTheme.colorScheme.tertiary
@@ -5115,7 +5115,17 @@ private fun MemoryDetailScreen(
     )
 
     Box(Modifier.fillMaxSize()) {
-    HaliMeoAmbientBackdrop(Modifier.fillMaxSize())
+    HaliMeoAmbientBackdrop(
+        modifier = Modifier.fillMaxSize(),
+        backgroundChoice = customBackgroundColorState.value,
+        backgroundUri = customBackgroundUriState.value,
+        photoBlur = backgroundBlurState.value,
+        overlayStrength = backgroundOverlayState.value,
+        brightnessAdjustment = backgroundBrightnessState.value,
+        ambientIntensity = ambientLightState.floatValue,
+        dark = isHaliMeoDark(),
+        reduceAnimations = reduceAnimationsState.value
+    )
     Column(
         Modifier.fillMaxSize()
             .verticalScroll(rememberScrollState())
@@ -5358,7 +5368,17 @@ private fun EditScreen(
     val cardShape = RoundedCornerShape(32.dp)
 
     Box(Modifier.fillMaxSize()) {
-    HaliMeoAmbientBackdrop(Modifier.fillMaxSize())
+    HaliMeoAmbientBackdrop(
+        modifier = Modifier.fillMaxSize(),
+        backgroundChoice = customBackgroundColorState.value,
+        backgroundUri = customBackgroundUriState.value,
+        photoBlur = backgroundBlurState.value,
+        overlayStrength = backgroundOverlayState.value,
+        brightnessAdjustment = backgroundBrightnessState.value,
+        ambientIntensity = ambientLightState.floatValue,
+        dark = isHaliMeoDark(),
+        reduceAnimations = reduceAnimationsState.value
+    )
     Column(
         Modifier.fillMaxSize()
             .hazeSource(editHaze)
