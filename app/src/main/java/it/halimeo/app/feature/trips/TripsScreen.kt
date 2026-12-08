@@ -37,7 +37,6 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import it.halimeo.app.haliMeoPressScale
 
 @Composable
-@Composable
 internal fun TripsScreen(
     onOpenMonaco: () -> Unit,
     reduceAnimations: Boolean,
@@ -87,12 +86,12 @@ internal fun TripsScreen(
         val tripInteraction = remember { MutableInteractionSource() }
         Surface(
             modifier = Modifier.fillMaxWidth()
-                .haliMeoPressScale(tripInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.975f, label = "tripCardPress")
+                .haliMeoPressScale(tripInteraction, reduceMotion = reduceAnimations, pressedScale = 0.975f, label = "tripCardPress")
                 .hazeBlur(HazeInput.Sources(tripsHaze), tripsGlassStyle)
                 .clip(RoundedCornerShape(30.dp))
                 .clickable(interactionSource = tripInteraction, indication = LocalIndication.current, onClick = onOpenMonaco),
             shape = RoundedCornerShape(30.dp),
-            color = frostedSurfaceColor(),
+            color = glassSurfaceColor,
             border = androidx.compose.foundation.BorderStroke(1.dp, glassEdgeColor),
             tonalElevation = 0.dp
         ) {
