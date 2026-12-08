@@ -1,5 +1,7 @@
 package it.halimeo.app
 
+import it.halimeo.app.feature.auth.InviteActivationScreen
+
 import it.halimeo.app.feature.trips.MissionScreen
 
 import it.halimeo.app.feature.trips.TripsScreen
@@ -653,7 +655,10 @@ class MainActivity:ComponentActivity() {
                     session.clear()
                     signed=false; pendingActivation=false; currentUserId=""; displayName=""
                 }
-            }
+            },
+            edgeColor = frostedEdgeColor(),
+            strongSurfaceColor = frostedSurfaceStrongColor(),
+            textFieldColors = haliMeoTextFieldColors()
         )
         return
     }
@@ -2835,82 +2840,6 @@ private fun SettingsScreen(
 
 }
 }
-@Composable
-private fun InviteActivationScreen(
-    onRedeem: (String, (String) -> Unit) -> Unit,
-    onLogout: () -> Unit
-) {
-    var inviteCode by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf("") }
-    Box(
-        Modifier.fillMaxSize().background(
-                Brush.linearGradient(
-                    0f to Color(0xFF080B19),
-                    0.34f to Color(0xFF191A3B),
-                    0.68f to Color(0xFF202443),
-                    1f to Color(0xFF090D1B)
-                )
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp)
-                .border(1.dp, frostedEdgeColor(), RoundedCornerShape(32.dp)),
-            shape = RoundedCornerShape(32.dp),
-            colors = CardDefaults.cardColors(containerColor = frostedSurfaceStrongColor())
-        ) {
-            Column(
-                Modifier.fillMaxWidth().padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalAlignment = Alignment.Start
-            ) {
-                Icon(Icons.Default.LockOpen, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
-                Text("Account creato!", style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                Text(
-                    "Per attivare HaliMeo e accedere al diario, inserisci il codice d'invito che hai ricevuto.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                OutlinedTextField(
-                    value = inviteCode,
-                    onValueChange = { inviteCode = it.trim() },
-                    label = { Text("Codice d'invito") },
-                    leadingIcon = { Icon(Icons.Default.ConfirmationNumber, null) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    singleLine = true,
-                    enabled = !busy,
-                    colors = haliMeoTextFieldColors()
-                )
-                if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
-                Button(
-                    enabled = !busy && inviteCode.length >= 16,
-                    onClick = {
-                        busy = true
-                        error = ""
-                        onRedeem(inviteCode) { message -> error = message; busy = false }
-                    },
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
-                    shape = RoundedCornerShape(18.dp)
-                ) {
-                    if (busy) CircularProgressIndicator(Modifier.size(19.dp), strokeWidth = 2.dp)
-                    else Icon(Icons.Default.VerifiedUser, null)
-                    Spacer(Modifier.width(9.dp))
-                    Text("ATTIVA ACCOUNT")
-                }
-                TextButton(
-                    onClick = onLogout,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !busy
-                ) { Text("Esci da questo account") }
-            }
-        }
-    }
-}
-
 @Composable
 private fun AuthScreen(
     onLogin: (String, String, (String) -> Unit) -> Unit,
