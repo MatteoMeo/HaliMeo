@@ -29,11 +29,22 @@ jobs:
     name: Compila e pubblica APK Alpha
     runs-on: ubuntu-latest
     steps:
-      - name: Scarica il codice sorgente
+      - name: Scarica il codice sorgente Android
         uses: actions/checkout@v4
         with:
+          # La cronologia completa e i tag servono al changelog; lo sparse checkout
+          # evita però di scaricare server, documentazione e immagini non usati da Gradle.
           fetch-depth: 0
           fetch-tags: true
+          sparse-checkout: |
+            app/
+            gradle/
+            .github/scripts/
+            gradlew
+            build.gradle.kts
+            settings.gradle.kts
+            gradle.properties
+          sparse-checkout-cone-mode: false
 
 
       - name: Configura Java 25 LTS
