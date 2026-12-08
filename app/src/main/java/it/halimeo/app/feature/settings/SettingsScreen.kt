@@ -302,43 +302,14 @@ internal fun SettingsScreen(
             onUpdaterFocused()
         }
     }
-    var settingsHeaderCollapsed by remember { mutableStateOf(false) }
-    LaunchedEffect(settingsScrollState) {
-        androidx.compose.runtime.snapshotFlow { settingsScrollState.value }.collect { scrollY ->
-            // Hysteresis prevents compact-card height changes from toggling the header
-            // repeatedly around a single threshold while preserving the title animation.
-            settingsHeaderCollapsed = if (settingsHeaderCollapsed) scrollY > 24 else scrollY > 64
-        }
-    }
-    val settingsTitleScale by animateFloatAsState(
-        targetValue = if (settingsHeaderCollapsed) 0.76f else 1f,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else tween(90, easing = visuals.motionEasing),
-        label = "settingsTitleScale"
-    )
     Box(Modifier.fillMaxSize()) {
-        val settingsBackdropAtmosphere = remember(customBackgroundColorState.value) {
-            haliMeoAtmosphere(customBackgroundColorState.value)
-        }
-        Box(
-            Modifier.matchParentSize()
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            settingsBackdropAtmosphere?.top ?: Color(0xFF101A2B),
-                            (settingsBackdropAtmosphere?.primary ?: MaterialTheme.colorScheme.primary).copy(alpha = 0.24f),
-                            settingsBackdropAtmosphere?.bottom ?: Color(0xFF080D17)
-                        )
-                    )
-                )
-                .prismalGlassLayer(settingsPrismalBackdrop)
-        )
         Column(Modifier.fillMaxSize().background(Color.Transparent).hazeSource(settingsHaze)) {
-        SettingsRouteHeader(
-            selectedPage = selectedSettingsPage,
-            collapsed = settingsHeaderCollapsed,
-            titleScale = settingsTitleScale,
-            onBack = { selectedSettingsPage = null }
-        )
+        if (selectedSettingsPage != null) {
+            SettingsRouteHeader(
+                selectedPage = selectedSettingsPage,
+                onBack = { selectedSettingsPage = null }
+            )
+        }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(settingsScrollState).padding(start = 8.dp, end = 8.dp, bottom = 116.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)

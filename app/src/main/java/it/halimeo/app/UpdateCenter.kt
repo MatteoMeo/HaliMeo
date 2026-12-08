@@ -177,15 +177,6 @@ internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
     var downloadFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) notifyUpdateAvailable(context, release)
-    }
-    LaunchedEffect(Unit) {
-        if (!notificationsAllowed(context)) {
-            notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }
-
     LaunchedEffect(HaliMeoUpdateState.checkedAt) {
         if (HaliMeoUpdateState.checkedAt > 0L) {
             release = HaliMeoUpdateState.release

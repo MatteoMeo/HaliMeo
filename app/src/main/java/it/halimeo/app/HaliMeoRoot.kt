@@ -211,10 +211,26 @@ import kotlin.math.roundToInt
     )
     Scaffold(
         modifier = Modifier.fillMaxSize().padding(start = if (useNavigationRail) 88.dp else 0.dp),
-        containerColor=Color.Transparent,topBar={TopAppBar(
-        title={
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("HaliMeo", fontWeight=FontWeight.ExtraBold, style=MaterialTheme.typography.headlineSmall.copy(letterSpacing=(-1.1).sp, brush=Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.primary))))
+        containerColor=Color.Transparent,topBar = {
+            Row(
+                Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    when (pagerState.currentPage) {
+                        0 -> "Diario"
+                        1 -> "Viaggi"
+                        else -> "Impostazioni"
+                    },
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        letterSpacing = (-0.55).sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
                 val statusLabel = when {
                     syncInProgress -> "Sync…"
                     syncFailed -> "Offline"
@@ -230,27 +246,33 @@ import kotlin.math.roundToInt
                     else -> Icons.Default.Cloud
                 }
                 Surface(
-                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable(enabled = !syncInProgress, onClick = { syncDiary() }),
+                    modifier = Modifier.clip(RoundedCornerShape(50))
+                        .clickable(enabled = !syncInProgress, onClick = { syncDiary() }),
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f))
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+                    )
                 ) {
-                    Row(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Icon(statusIcon, contentDescription = null, tint = if (syncFailed) Color(0xFFFFC36B) else MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
-                        Text(statusLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Row(
+                        Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            statusIcon,
+                            contentDescription = null,
+                            tint = if (syncFailed) Color(0xFFFFC36B) else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            statusLabel,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
                     }
                 }
-            }
-        },
-        modifier=Modifier.heightIn(min=56.dp),
-        colors=TopAppBarDefaults.topAppBarColors(containerColor=Color.Transparent, scrolledContainerColor=Color.Transparent, titleContentColor=MaterialTheme.colorScheme.onSurface,actionIconContentColor=MaterialTheme.colorScheme.onSurface),
-        actions={
-            Box(
-                Modifier.padding(horizontal = 8.dp).size(36.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape)
-                    .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
                 IconButton(
                     onClick = {
                         activity.lifecycleScope.launch {
@@ -272,14 +294,17 @@ import kotlin.math.roundToInt
                             }
                         }
                     },
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Esci",
-                        tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                    Icon(
+                        Icons.AutoMirrored.Filled.Logout,
+                        contentDescription = "Esci",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(19.dp)
+                    )
                 }
             }
-        }
-    )},bottomBar={}, floatingActionButton = {}, content = { padding ->
+        ,bottomBar={}, floatingActionButton = {}, content = { padding ->
         NavHost(
             navController = nav,
             startDestination = "main",
