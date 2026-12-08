@@ -199,7 +199,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: alpha-v1.1.0-build${{ github.run_number }}
-          name: HaliMeo Alpha ${{ github.run_number }} · v1.1.0-alpha.${{ github.run_number }}
+          name: HaliMeo 1.1.0 · Alpha #${{ github.run_number }}
           body_path: CHANGELOG.md
           prerelease: true
           make_latest: false

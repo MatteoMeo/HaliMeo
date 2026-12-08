@@ -122,7 +122,7 @@ def main() -> None:
             lines.append("")
     lines.extend([
         "---", "", "## Download", "",
-        f"- **APK:** [{apk_name}]({apk_name})",
+        f"- **File APK:** `{apk_name}`",
         "- **Installazione:** aggiornamento diretto tramite HaliMeo Update.",
         "- **Integrità:** firma Alpha verificata prima della pubblicazione; GitHub espone il digest SHA-256 dell'APK.",
         "", "> Versione Alpha: può includere modifiche in fase di verifica.", ""

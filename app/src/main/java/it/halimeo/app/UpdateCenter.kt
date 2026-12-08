@@ -563,7 +563,7 @@ internal suspend fun fetchLatestRelease(channel: String): HaliMeoRelease? {
             val name = asset.optString("name")
             if (!name.endsWith(".apk", true)) continue
             val build = Regex("build(\\d+)", RegexOption.IGNORE_CASE).find(name)?.groupValues?.getOrNull(1)?.toLongOrNull() ?: continue
-            val version = Regex("(\\d+\\.\\d+\\.\\d+)").find(name)?.groupValues?.getOrNull(1) ?: item.optString("name")
+            val version = Regex("(\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.]+)?)").find(name)?.groupValues?.getOrNull(1) ?: item.optString("name")
             val digest = asset.optString("digest").removePrefix("sha256:").takeIf { it.matches(Regex("[a-fA-F0-9]{64}")) } ?: continue
             val apkUrl = asset.optString("browser_download_url")
             if (!apkUrl.startsWith("https://github.com/")) continue
