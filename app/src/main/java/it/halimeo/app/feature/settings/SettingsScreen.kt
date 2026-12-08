@@ -1514,8 +1514,11 @@ internal fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Informazioni app", tint = accentText)
                 }
                 }
-                AnimatedVisibility(visible = selectedSettingsPage == "appInfo", enter = HaliMeoMotion.sectionEnter(reduceAnimationsState.value), exit = HaliMeoMotion.sectionExit(reduceAnimationsState.value)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (selectedSettingsPage == "appInfo") {
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Developer", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
