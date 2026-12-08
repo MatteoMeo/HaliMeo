@@ -3088,6 +3088,7 @@ private fun SettingsScreen(
 }
 
 }
+}
 @Composable
 private fun InviteActivationScreen(
     onRedeem: (String, (String) -> Unit) -> Unit,
