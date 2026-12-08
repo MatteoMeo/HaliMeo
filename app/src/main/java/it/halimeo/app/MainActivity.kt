@@ -23,7 +23,6 @@ import it.halimeo.app.ui.components.navigation.FloatingNavItem
 
 import it.halimeo.app.core.time.*
 import it.halimeo.app.feature.diary.*
-import it.halimeo.app.feature.diary.SocialMemoryPost
 
 import it.halimeo.app.ui.components.SettingsCategoryIcon
 import it.halimeo.app.ui.backgrounds.*
@@ -3876,9 +3875,6 @@ private fun DiaryScreen(
                                 }
                             },
                             onOpen = { onOpenMemory(entry) },
-                            onToggleCaption = {
-                                expandedEntryIds = if (expanded) expandedEntryIds - entry.id else expandedEntryIds + entry.id
-                            },
                         )
                     }
                 }

@@ -31,13 +31,14 @@ import it.halimeo.app.HaliMeoMotion
 import it.halimeo.app.core.time.displayHaliMeoDate
 import it.halimeo.app.data.DiaryEntry
 import it.halimeo.app.network.SocialComment
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun SocialMemoryPost(
     entry: DiaryEntry, authorName: String, authorAvatar: android.graphics.Bitmap? = null, photo: android.graphics.Bitmap?, expanded: Boolean,
     likeCount: Int = 0, likedByMe: Boolean = false, commentCount: Int = 0,
     latestComments: List<it.halimeo.app.network.SocialComment> = emptyList(), socialEnabled: Boolean = true,
-    onToggleLike: () -> Unit = {}, onComments: () -> Unit = {}, onAddToAlbum: () -> Unit = {}, onOpen: () -> Unit, onToggleCaption: () -> Unit,
+    onToggleLike: () -> Unit = {}, onComments: () -> Unit = {}, onAddToAlbum: () -> Unit = {}, onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     reduceAnimations: Boolean,
     dark: Boolean,
