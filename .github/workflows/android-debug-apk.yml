@@ -6,6 +6,7 @@ on:
       - feature/ui-ux-refresh
     paths:
       - 'app/**'
+      - 'baselineprofile/**'
       - '*.gradle.kts'
       - 'gradle/**'
       - 'gradle.properties'
@@ -38,6 +39,7 @@ jobs:
           fetch-tags: true
           sparse-checkout: |
             app/
+            baselineprofile/
             gradle/
             .github/scripts/
             gradlew
@@ -94,9 +96,10 @@ jobs:
         with:
           path: |
             app/build
+            baselineprofile/build
             build
             .gradle/configuration-cache
-          key: halimeo-android-build-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle.kts', 'app/build.gradle.kts') }}-${{ github.run_id }}
+          key: halimeo-android-build-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle.kts', 'settings.gradle.kts', 'app/build.gradle.kts', 'baselineprofile/build.gradle.kts') }}-${{ github.run_id }}
           restore-keys: |
             halimeo-android-build-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle.kts', 'app/build.gradle.kts') }}-
 
