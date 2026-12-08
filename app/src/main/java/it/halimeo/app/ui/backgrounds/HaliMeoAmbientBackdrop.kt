@@ -133,7 +133,7 @@ internal fun HaliMeoAmbientBackdrop(
             val lightTop = atmosphere.primary.copy(alpha = 0.075f).compositeOver(Color(0xFFF7F3FC))
             val lightBottom = atmosphere.secondary.copy(alpha = 0.095f).compositeOver(Color(0xFFECE8F5))
             Box(Modifier.fillMaxSize().background(
-                if (isHaliMeoDark()) Brush.verticalGradient(
+                if (dark) Brush.verticalGradient(
                     0.0f to atmosphere.top,
                     0.52f to atmosphere.top.copy(red = (atmosphere.top.red * 0.72f + atmosphere.primary.red * 0.28f).coerceIn(0f, 1f), green = (atmosphere.top.green * 0.72f + atmosphere.primary.green * 0.28f).coerceIn(0f, 1f), blue = (atmosphere.top.blue * 0.72f + atmosphere.primary.blue * 0.28f).coerceIn(0f, 1f)),
                     1.0f to atmosphere.bottom
@@ -145,7 +145,7 @@ internal fun HaliMeoAmbientBackdrop(
                     Brush.verticalGradient(
                         0.0f to customBase.copy(red = (customBase.red + 0.035f).coerceAtMost(1f), green = (customBase.green + 0.035f).coerceAtMost(1f), blue = (customBase.blue + 0.035f).coerceAtMost(1f)),
                         0.48f to customBase.copy(red = (customBase.red + 0.012f).coerceAtMost(1f), green = (customBase.green + 0.012f).coerceAtMost(1f), blue = (customBase.blue + 0.012f).coerceAtMost(1f)),
-                        1.0f to if (isHaliMeoDark()) Color(0xFF05070C) else Color(0xFFECE8F5)
+                        1.0f to if (dark) Color(0xFF05070C) else Color(0xFFECE8F5)
                     )
                 )
             )
