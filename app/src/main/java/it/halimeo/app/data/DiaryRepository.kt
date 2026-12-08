@@ -10,6 +10,8 @@ import it.halimeo.app.network.SocialFeedResponse
 import it.halimeo.app.network.SocialComment
 import it.halimeo.app.network.SocialFeedEntry
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -100,11 +102,8 @@ class DiaryRepository(context: Context) {
         val removedPhoto = photoUri == "" && old?.photoUri != null
         val storedPhoto = when {
             photoUri == "" -> null
-            photoChanged -> importPhoto(photoUri!!, entryId)
+            photoChanged -> withContext(Dispatchers.IO) { importPhoto(photoUri!!, entryId) }
             else -> old?.photoUri
-        }
-        if (photoChanged || removedPhoto) {
-            deleteManagedPhoto(old?.photoUri)
         }
         dao.upsert(DiaryEntry(
             id=entryId, title=title.trim(), body=body.trim(),
@@ -116,6 +115,11 @@ class DiaryRepository(context: Context) {
             photoDeletedAt=if (removedPhoto) now else if (photoChanged) null else old?.photoDeletedAt,
             photoSyncState=if (photoChanged || removedPhoto) "PENDING" else old?.photoSyncState ?: "SYNCED"
         ))
+        // Content-provider reads, bitmap decoding/compression and managed-file cleanup
+        // must never execute on the caller (often the main) thread.
+        if (photoChanged || removedPhoto) {
+            withContext(Dispatchers.IO) { deleteManagedPhoto(old?.photoUri) }
+        }
     }
 
     suspend fun delete(id:String) {
