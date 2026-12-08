@@ -712,6 +712,18 @@ class MainActivity:ComponentActivity() {
                 if (memory != null) MemoryDetailScreen(
                     memory,
                     repo = repo,
+                    backgroundChoice = customBackgroundColorState.value,
+                    backgroundUri = customBackgroundUriState.value,
+                    photoBlur = backgroundBlurState.value,
+                    overlayStrength = backgroundOverlayState.value,
+                    brightnessAdjustment = backgroundBrightnessState.value,
+                    ambientIntensity = ambientLightState.floatValue,
+                    dark = isHaliMeoDark(),
+                    reduceAnimations = reduceAnimationsState.value,
+                    motionEasing = OneUiMotionEasing,
+                    edgeColor = frostedEdgeColor(),
+                    surfaceColor = frostedSurfaceColor(),
+                    popupSurfaceColor = haliMeoPopupSurfaceColor(),
                     canManage = memory.ownerId.isNotBlank() && memory.ownerId == currentUserId,
                     onBack = { nav.popBackStack() },
                     onEdit = { editing = memory; nav.navigate("edit") },
@@ -4244,230 +4256,6 @@ private fun DiaryScreen(
 
 
 
-@Composable
-private fun MemoryDetailScreen(
-    entry: DiaryEntry,
-    repo: DiaryRepository,
-    canManage: Boolean,
-    onBack: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit
-) {
-    var showDeleteConfirmation by remember(entry.id) { mutableStateOf(false) }
-    var detailComments by remember(entry.id) { mutableStateOf<List<it.halimeo.app.network.SocialComment>>(emptyList()) }
-    var commentsLoading by remember(entry.id) { mutableStateOf(true) }
-    val context = LocalContext.current
-    LaunchedEffect(entry.id) {
-        commentsLoading = true
-        detailComments = runCatching { repo.loadEntryComments(entry.id) }.getOrDefault(emptyList())
-        commentsLoading = false
-    }
-    val bitmap by produceState<android.graphics.Bitmap?>(initialValue = null, entry.photoUri) {
-        value = decodeDiaryPhoto(context, entry.id, entry.photoUri, maxDimension = 1800, repo = repo)
-    }
-    val shape = RoundedCornerShape(32.dp)
-    val photoAlpha by animateFloatAsState(
-        targetValue = if (bitmap != null) 1f else 0f,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else tween(100, easing = OneUiMotionEasing),
-        label = "detailPhotoReveal"
-    )
-    val detailPhotoScale by animateFloatAsState(
-        targetValue = if (bitmap != null) 1f else 0.965f,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else spring(dampingRatio = 0.84f, stiffness = 420f),
-        label = "detailPhotoSharedMotion"
-    )
-
-    Box(Modifier.fillMaxSize()) {
-    HaliMeoAmbientBackdrop(
-        modifier = Modifier.fillMaxSize(),
-        backgroundChoice = customBackgroundColorState.value,
-        backgroundUri = customBackgroundUriState.value,
-        photoBlur = backgroundBlurState.value,
-        overlayStrength = backgroundOverlayState.value,
-        brightnessAdjustment = backgroundBrightnessState.value,
-        ambientIntensity = ambientLightState.floatValue,
-        dark = isHaliMeoDark(),
-        reduceAnimations = reduceAnimationsState.value
-    )
-    Column(
-        Modifier.fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "IL VOSTRO DIARIO",
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.2.sp,
-                modifier = Modifier.weight(1f)
-            )
-            Box(
-                Modifier.size(36.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape)
-                    .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                IconButton(onClick = onBack, modifier = Modifier.fillMaxSize()) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro",
-                        tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                }
-            }
-            if (canManage) {
-                Spacer(Modifier.width(9.dp))
-                Box(
-                    Modifier.size(36.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape)
-                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconButton(onClick = onEdit, modifier = Modifier.fillMaxSize()) {
-                        Icon(Icons.Default.Edit, contentDescription = "Modifica ricordo",
-                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
-                    }
-                }
-                Spacer(Modifier.width(9.dp))
-                Box(
-                    Modifier.size(36.dp)
-                        .background(MaterialTheme.colorScheme.error.copy(alpha = 0.12f), CircleShape)
-                        .border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.24f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconButton(onClick = { showDeleteConfirmation = true }, modifier = Modifier.fillMaxSize()) {
-                        Icon(Icons.Default.DeleteOutline, contentDescription = "Elimina ricordo",
-                            tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
-                    }
-                }
-            }
-        }
-
-        BoxWithConstraints(
-            Modifier.fillMaxWidth()
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f))
-        ) {
-            val detailFrameHeight = if (bitmap != null) {
-                (maxWidth * (bitmap!!.height.toFloat() / bitmap!!.width.toFloat())).coerceAtMost(560.dp)
-            } else 260.dp
-            Box(Modifier.fillMaxWidth().height(detailFrameHeight), contentAlignment = Alignment.Center) {
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap!!.asImageBitmap(),
-                    contentDescription = "Foto del ricordo",
-                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = photoAlpha },
-                    contentScale = ContentScale.Fit
-                )
-                Box(
-                    Modifier.align(Alignment.BottomStart).fillMaxWidth().height(150.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.68f))))
-                )
-            } else {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Icon(Icons.Default.Photo, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                            modifier = Modifier.size(42.dp))
-                        Text("Nessuna foto per questo ricordo",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-            if (bitmap != null) {
-                Column(
-                    Modifier.align(Alignment.BottomStart).padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Text("UN MOMENTO DA RICORDARE",
-                        color = Color.White.copy(alpha = 0.82f),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.1.sp)
-                    Text(displayHaliMeoDate(entry.memoryDate),
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold)
-                }
-            }
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                entry.title.ifBlank { "Senza titolo" },
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                Icon(Icons.Default.CalendarMonth, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
-                Text(displayHaliMeoDate(entry.memoryDate),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-
-        if (entry.body.isNotBlank()) {
-            Card(
-                modifier = Modifier.fillMaxWidth().border(1.dp, frostedEdgeColor(), RoundedCornerShape(32.dp)),
-                shape = RoundedCornerShape(32.dp),
-                colors = CardDefaults.cardColors(containerColor = frostedSurfaceColor())
-            ) {
-                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("IL RICORDO", color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.1.sp)
-                    Text(entry.body, color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.bodyLarge, lineHeight = 26.sp)
-                }
-            }
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(32.dp),
-            colors = CardDefaults.cardColors(containerColor = frostedSurfaceColor())
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.ChatBubbleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
-                    Text("COMMENTI", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text(detailComments.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-                }
-                when {
-                    commentsLoading -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                    detailComments.isEmpty() -> Text("Ancora nessun commento. Questo ricordo aspetta il primo.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                    else -> detailComments.take(3).forEach { comment ->
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(comment.authorName, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                            Text(comment.body, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-    }
-    }
-    if (showDeleteConfirmation && canManage) {
-        AlertDialog(
-                        shape = RoundedCornerShape(30.dp),
-            containerColor = haliMeoPopupSurfaceColor(), titleContentColor = MaterialTheme.colorScheme.onSurface, textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text("Eliminare questo ricordo?") },
-            text = { Text("Il ricordo verrà rimosso dal diario su questo dispositivo e la cancellazione verrà sincronizzata con l'altro telefono appena possibile.") },
-            confirmButton = {
-                TextButton(onClick = { showDeleteConfirmation = false; onDelete() }) {
-                    Text("Elimina", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text("Annulla") } }
-        )
-    }
-}
 
 @Composable
 private fun EditScreen(
@@ -4487,15 +4275,6 @@ private fun EditScreen(
     var photoUri by remember(existing?.id) { mutableStateOf(existing?.photoUri) }
     val context = LocalContext.current
     val editHaze = rememberHazeState()
-    val editGlassTint = frostedSurfaceColor()
-    val editGlassStyleBackground = MaterialTheme.colorScheme.surface
-    val editGlassStyle = remember(editGlassTint) {
-        HazeBlurStyle {
-            backgroundColor(editGlassStyleBackground.copy(alpha = 0.42f))
-            colorEffects(listOf(HazeColorEffect.tint(editGlassTint.copy(alpha = 0.15f))))
-            fallbackColorEffect(HazeColorEffect.tint(editGlassTint.copy(alpha = 0.28f)))
-        }
-    }
     val scrollState = rememberScrollState()
     val collapsed by remember { derivedStateOf { scrollState.value > 56 } }
     val titleScale by animateFloatAsState(
