@@ -2,6 +2,7 @@ package it.halimeo.app
 
 
 
+import it.halimeo.app.feature.auth.AuthScreen
 import it.halimeo.app.feature.auth.InviteActivationScreen
 
 import it.halimeo.app.feature.trips.MissionScreen
