@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +31,7 @@ internal fun FloatingNavItem(
     modifier: Modifier = Modifier,
     selected: Boolean,
     label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     reduceAnimations: Boolean,
     onClick: () -> Unit
 ) {
@@ -41,14 +42,14 @@ internal fun FloatingNavItem(
     )
     val itemScale by animateFloatAsState(
         targetValue = if (selected) 1.02f else 1f,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else HaliMeoMotion.listSpring(dampingRatio = 0.82f),
+        animationSpec = if (reduceAnimations) tween(0) else HaliMeoMotion.listSpring(dampingRatio = 0.82f),
         label = "navItemScale"
     )
     val navInteraction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier.fillMaxHeight()
             .graphicsLayer { scaleX = itemScale; scaleY = itemScale }
-            .haliMeoPressScale(navInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.94f, label = "navItemPress")
+            .haliMeoPressScale(navInteraction, reduceMotion = reduceAnimations, pressedScale = 0.94f, label = "navItemPress")
             .clip(RoundedCornerShape(50))
             .clickable(interactionSource = navInteraction, indication = LocalIndication.current, role = androidx.compose.ui.semantics.Role.Tab, onClickLabel = label, onClick = onClick)
             .padding(4.dp),
