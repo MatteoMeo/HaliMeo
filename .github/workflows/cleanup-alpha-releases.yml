@@ -3,6 +3,11 @@ name: HaliMeo Alpha Release Retention
 on:
   schedule:
     - cron: '17 3 * * 1'
+  push:
+    branches:
+      - feature/ui-ux-refresh
+    paths:
+      - '.github/workflows/cleanup-alpha-releases.yml'
   workflow_dispatch:
 
 permissions:
@@ -20,9 +25,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          releases="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100")"
+          releases="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" | jq -s 'add')"
           old_tags="$(printf '%s' "$releases" | jq -r '
-            [.[] | select(.tag_name | test("^alpha-v1\\.1\\.0-build[0-9]+$") or test("^alpha-build-[0-9]+$"))]
+            [.[] | select(.tag_name | test("^alpha-v[0-9]+\\.[0-9]+\\.[0-9]+-build[0-9]+$") or test("^alpha-build-[0-9]+$"))]
             | sort_by(.tag_name | capture("(?<n>[0-9]+)$").n | tonumber)
             | reverse | .[2:][] | .tag_name
           ')"
@@ -32,7 +37,7 @@ jobs:
           fi
           while IFS= read -r tag; do
             [ -n "$tag" ] || continue
-            echo "Rimuovo release superata: $tag"
+            echo "Rimuovo release Alpha superata: $tag"
             gh release delete "$tag" --cleanup-tag --yes
           done <<< "$old_tags"
-          echo "Pulizia completata; restano le due Alpha più recenti."
+          echo "Retention completata: restano le due Alpha più recenti."

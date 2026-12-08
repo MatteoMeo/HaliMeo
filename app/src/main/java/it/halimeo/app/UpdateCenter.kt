@@ -555,16 +555,30 @@ internal suspend fun fetchLatestRelease(channel: String): HaliMeoRelease? {
         if (item.optBoolean("draft", false)) continue
         val pre = item.optBoolean("prerelease", false)
         val tag = item.optString("tag_name")
-        val matches = if (channel == "alpha") pre && (tag.startsWith("alpha-v1.1.0-build") || tag.startsWith("alpha-build-")) else !pre && tag.startsWith("stable-build-")
+        // Accetta le versioni Alpha future e usa il tag come fallback per il build code.
+        val alphaTagBuild = Regex("^alpha-v\\d+\\.\\d+\\.\\d+-build(\\d+)$").matchEntire(tag)
+            ?.groupValues?.getOrNull(1)?.toLongOrNull()
+        val legacyAlphaBuild = Regex("^alpha-build-(\\d+)$").matchEntire(tag)
+            ?.groupValues?.getOrNull(1)?.toLongOrNull()
+        val stableTagBuild = Regex("^stable-build-(\\d+)$").matchEntire(tag)
+            ?.groupValues?.getOrNull(1)?.toLongOrNull()
+        val tagBuild = if (channel == "alpha") alphaTagBuild ?: legacyAlphaBuild else stableTagBuild
+        val matches = if (channel == "alpha") pre && tagBuild != null else !pre && tagBuild != null
         if (!matches) continue
         val assets = item.optJSONArray("assets") ?: continue
         for (j in 0 until assets.length()) {
             val asset = assets.getJSONObject(j)
             val name = asset.optString("name")
             if (!name.endsWith(".apk", true)) continue
-            val build = Regex("build(\\d+)", RegexOption.IGNORE_CASE).find(name)?.groupValues?.getOrNull(1)?.toLongOrNull() ?: continue
-            val version = Regex("(\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.]+)?)").find(name)?.groupValues?.getOrNull(1) ?: item.optString("name")
-            val digest = asset.optString("digest").removePrefix("sha256:").takeIf { it.matches(Regex("[a-fA-F0-9]{64}")) } ?: continue
+            val build = Regex("build(\\d+)", RegexOption.IGNORE_CASE).find(name)
+                ?.groupValues?.getOrNull(1)?.toLongOrNull() ?: tagBuild ?: continue
+            val version = Regex("(\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.]+)?)").find(name)
+                ?.groupValues?.getOrNull(1)
+                ?: Regex("^alpha-v(\\d+\\.\\d+\\.\\d+)-").find(tag)?.groupValues?.getOrNull(1)
+                ?: Regex("^stable-v(\\d+\\.\\d+\\.\\d+)-").find(tag)?.groupValues?.getOrNull(1)
+                ?: item.optString("name", "HaliMeo")
+            val digest = asset.optString("digest").removePrefix("sha256:")
+                .takeIf { it.matches(Regex("[a-fA-F0-9]{64}")) } ?: continue
             val apkUrl = asset.optString("browser_download_url")
             if (!apkUrl.startsWith("https://github.com/")) continue
             val body = item.optString("body", "").replace(Regex("(?m)^#{1,6}\\s*"), "").replace("*", "").trim()
