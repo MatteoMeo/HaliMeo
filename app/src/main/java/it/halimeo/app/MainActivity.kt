@@ -1,5 +1,7 @@
 package it.halimeo.app
 
+import it.halimeo.app.feature.auth.requestGoogleCredential
+
 import it.halimeo.app.feature.auth.authTextFieldColors
 
 import it.halimeo.app.feature.auth.InviteActivationScreen
@@ -178,39 +180,6 @@ import kotlinx.coroutines.delay
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
-
-private suspend fun requestGoogleCredential(activity: ComponentActivity): GoogleIdTokenCredential {
-    val credentialManager = CredentialManager.create(activity)
-    val googleOption = GetGoogleIdOption.Builder()
-        .setFilterByAuthorizedAccounts(false)
-        .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
-        .build()
-    val request = GetCredentialRequest.Builder()
-        .addCredentialOption(googleOption)
-        .build()
-
-    val result = try {
-        credentialManager.getCredential(context = activity, request = request)
-    } catch (_: NoCredentialException) {
-        // The account may exist on the device without a prior authorization for HaliMeo.
-        // Fall back to the explicit Google sign-in sheet instead of failing with
-        // "No credential available".
-        val signInOption = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID)
-            .build()
-        val signInRequest = GetCredentialRequest.Builder()
-            .addCredentialOption(signInOption)
-            .build()
-        credentialManager.getCredential(context = activity, request = signInRequest)
-    }
-
-    val credential = result.credential
-    if (credential !is CustomCredential ||
-        credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-    ) {
-        throw IllegalStateException("Google non ha restituito una credenziale valida.")
-    }
-    return GoogleIdTokenCredential.createFrom(credential.data)
-}
 
 private suspend fun decodeMemoryPhoto(context: android.content.Context, uri: String, maxDimension: Int): android.graphics.Bitmap? {
     val decoded = decodeScaledBitmap(context, uri, maxDimension) ?: return null
