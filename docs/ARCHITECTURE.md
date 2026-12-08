@@ -61,11 +61,14 @@ it.halimeo.app/
 ## Stato della migrazione
 
 - Già separati: `HaliMeoMotion.kt`, `HaliMeoTypography.kt`, `HaliMeoVisualTokens.kt`, `ScaledImageDecoder.kt`.
-- Componenti estratti: `ui/components/SettingsCategoryIcon.kt`.
+- Componenti estratti: `ui/components/SettingsCategoryIcon.kt`, `ui/components/navigation/FloatingNavItem.kt`.
 - Sfondi estratti: `ui/backgrounds/HaliMeoAmbientBackdrop.kt`, incluse le palette atmosferiche e la transizione dei preset. Lo stato di tema, immagine, blur e intensità arriva ora tramite parametri espliciti.
+- Utility condivise estratte: `core/time/HaliMeoDateUtils.kt` per parsing/formattazione e date speciali; `core/settings/BackgroundPreferenceUtils.kt` per la lettura compatibile delle preferenze di luminosità; `core/platform/LauncherIconManager.kt` per la gestione degli alias dell'icona launcher.
+- Stili del diario estratti: `feature/diary/DiaryCategoryStyle.kt`; la palette di categoria riceve esplicitamente il tema scuro e non legge più stato globale.
 - `ScaledImageDecoder.kt` resta separato e viene riutilizzato dallo sfondo senza duplicare la cache.
-- `MainActivity.kt` resta il contenitore legacy di schermate e orchestrazione (circa 5.8k righe): la migrazione delle feature Settings/Theme Center, Diary, Auth e Trips è ancora da completare.
-- Prossimi blocchi: primitive per schede; Settings/Theme Center; Diary; Auth/Inviti; Trips; navigazione e orchestrazione.
+- `MainActivity.kt` resta il contenitore legacy di schermate e orchestrazione; le schermate complete Settings/Theme Center, Diary, Auth/Inviti e Trips non sono ancora state migrate.
+- La navbar flottante è ora un componente indipendente: riceve `reduceAnimations` come parametro e non legge preferenze globali.
+- Prossimi blocchi: primitive per schede; feature Settings/Theme Center; schermate Diary/Post/Detail/Edit; Auth/Inviti; Trips; navigazione e orchestrazione. Ogni blocco va estratto dopo aver reso esplicite le dipendenze, non con spostamenti ciechi.
 
 ## Criterio di completamento
 
