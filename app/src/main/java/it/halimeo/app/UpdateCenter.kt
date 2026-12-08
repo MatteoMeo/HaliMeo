@@ -532,8 +532,3 @@ internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
         }
     }
 }
-
-internal suspend fun fetchLatestRelease(channel: String): HaliMeoRelease? {
-    val endpoint = "https://api.github.com/repos/$UPDATE_REPOSITORY/releases?per_page=100"
-    val json = withContext(Dispatchers.IO) {
-        var response: String? =
