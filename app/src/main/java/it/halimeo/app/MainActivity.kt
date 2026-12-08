@@ -12,6 +12,7 @@ import it.halimeo.app.feature.trips.TripsScreen
 
 import it.halimeo.app.feature.settings.SettingsSyncSummary
 import it.halimeo.app.feature.settings.SettingsRouteHeader
+import it.halimeo.app.feature.settings.SettingsSyncActions
 import it.halimeo.app.feature.auth.SocialAuthButton
 
 import it.halimeo.app.core.platform.applyLauncherIcon
