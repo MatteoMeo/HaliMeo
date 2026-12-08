@@ -26,6 +26,9 @@ object SyncScheduler {
     fun requestImmediate(c: Context) {
         val work = OneTimeWorkRequestBuilder<SyncWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            // The server may be temporarily offline even while the device has internet.
+            // Back off before retrying instead of waking the app repeatedly.
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, java.util.concurrent.TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(c).enqueueUniqueWork("halimeo-sync-now", ExistingWorkPolicy.KEEP, work)
     }
