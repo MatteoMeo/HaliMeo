@@ -1471,11 +1471,6 @@ internal fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Informazioni app", tint = accentText)
                 }
             }
-        } else if (selectedSettingsPage == "appInfo") {
-            AppInfoDetails(
-                activity = activity,
-                updateCenterRequester = updateCenterRequester
-            )
         }
 
         if (isOwner == true && (selectedSettingsPage == null || selectedSettingsPage == "developer")) {
@@ -1559,6 +1554,26 @@ internal fun SettingsScreen(
             }
         }
 
+        }
+
+        if (selectedSettingsPage == "appInfo") {
+            Column(Modifier.fillMaxSize().background(Color.Transparent)) {
+                SettingsRouteHeader(
+                    selectedPage = "appInfo",
+                    onBack = { selectedSettingsPage = null }
+                )
+                Column(
+                    Modifier.weight(1f).fillMaxWidth()
+                        .verticalScroll(settingsScrollState)
+                        .padding(start = 8.dp, end = 8.dp, bottom = 116.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    AppInfoDetails(
+                        activity = activity,
+                        updateCenterRequester = updateCenterRequester
+                    )
+                }
+            }
         }
 
         if (showDeveloperPinDialog) {
