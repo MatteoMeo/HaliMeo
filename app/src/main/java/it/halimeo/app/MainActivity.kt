@@ -10,6 +10,7 @@ import it.halimeo.app.feature.trips.MissionScreen
 
 import it.halimeo.app.feature.trips.TripsScreen
 
+import it.halimeo.app.feature.settings.SettingsSyncSummary
 import it.halimeo.app.feature.auth.SocialAuthButton
 import it.halimeo.app.ui.components.AnimatedPageTitle
 
