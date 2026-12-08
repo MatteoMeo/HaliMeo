@@ -71,7 +71,12 @@ private fun notificationsAllowed(context: Context): Boolean =
     Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
 internal fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
-    if (item == null || item.versionCode <= BuildConfig.VERSION_CODE.toLong() || !notificationsAllowed(context)) return
+    if (item == null || item.versionCode <= BuildConfig.VERSION_CODE.toLong()) return
+    // Keep the permission check in this method: Android Lint must see the
+    // runtime guard at the notification call site on Android 13+.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    ) return
     if (item.sha256.isNullOrBlank() || !item.sha256.matches(Regex("[a-fA-F0-9]{64}"))) return
     if (!item.apkUrl.startsWith("https://github.com/") || !item.apkName.matches(Regex("HaliMeo-[A-Za-z0-9._-]+\\.apk", RegexOption.IGNORE_CASE))) return
     ensureUpdateNotificationChannel(context)
@@ -95,7 +100,11 @@ internal fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
         .setContentIntent(downloadPending)
         .addAction(R.drawable.ic_launcher_foreground, "Scarica aggiornamento", downloadPending)
         .build()
-    runCatching { NotificationManagerCompat.from(context).notify(UPDATE_NOTIFICATION_ID, notification) }
+    try {
+        NotificationManagerCompat.from(context).notify(UPDATE_NOTIFICATION_ID, notification)
+    } catch (_: SecurityException) {
+        // Permission can be revoked between the check and notify().
+    }
 }
 
 internal suspend fun checkForUpdatesOnLaunch(context: Context) {
