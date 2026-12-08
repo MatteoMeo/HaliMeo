@@ -24,11 +24,6 @@ import androidx.core.content.ContextCompat
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -395,11 +390,7 @@ internal fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Profilo e account", tint = accentText)
                 }
                 }
-                AnimatedVisibility(
-                    visible = selectedSettingsPage == "profile",
-                    enter = HaliMeoMotion.sectionEnter(reduceAnimationsState.value),
-                    exit = HaliMeoMotion.sectionExit(reduceAnimationsState.value)
-                ) {
+                if (selectedSettingsPage == "profile") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Profile hero: a larger portrait and clearer identity hierarchy, matching the login glass language.
                 Column(
@@ -712,7 +703,7 @@ internal fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Inviti", tint = accentText)
                 }
                 }
-                AnimatedVisibility(visible = selectedSettingsPage == "invites", enter = HaliMeoMotion.sectionEnter(reduceAnimationsState.value), exit = HaliMeoMotion.sectionExit(reduceAnimationsState.value)) {
+                if (selectedSettingsPage == "invites") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Crea un codice monouso valido 7 giorni e condividilo direttamente dal telefono.", color = secondaryText)
 
@@ -849,7 +840,7 @@ internal fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Theme Center", tint = accentText)
                 }
                 }
-                AnimatedVisibility(visible = selectedSettingsPage == "appearance", enter = fadeIn(tween(90)), exit = fadeOut(tween(70))) {
+                if (selectedSettingsPage == "appearance") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("PERSONALIZZA IL VETRO", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
                 Text("Un sistema visivo coerente: sfondo, luce, accenti e superfici satin.", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
@@ -1345,7 +1336,7 @@ internal fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Date speciali", tint = accentText)
                 }
                 }
-                AnimatedVisibility(visible = selectedSettingsPage == "date", enter = fadeIn(tween(90)), exit = fadeOut(tween(70))) {
+                if (selectedSettingsPage == "date") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Tenete a portata di mano una data importante", color = primaryText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(value = specialDateLabel, onValueChange = { specialDateLabel = it }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), singleLine = true, label = { Text("Nome (es. compleanno)") },
@@ -1417,7 +1408,7 @@ internal fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Sincronizzazione", tint = accentText)
                 }
                 }
-                AnimatedVisibility(visible = selectedSettingsPage == "sync", enter = fadeIn(tween(90)), exit = fadeOut(tween(70))) {
+                if (selectedSettingsPage == "sync") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SettingsSyncSummary(
                     pendingSyncCount = pendingSyncCount,
@@ -1512,7 +1503,7 @@ internal fun SettingsScreen(
                     }
                     Icon(if (developerUnlocked) Icons.AutoMirrored.Filled.ArrowForward else Icons.Default.Lock, contentDescription = null, tint = accentText)
                 }
-                AnimatedVisibility(visible = developerUnlocked && selectedSettingsPage == "developer", enter = HaliMeoMotion.sectionEnter(reduceAnimationsState.value), exit = HaliMeoMotion.sectionExit(reduceAnimationsState.value)) {
+                if (developerUnlocked && selectedSettingsPage == "developer") {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("SERVER API", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Text("Server predefinito: ${ApiClient.baseUrl()}", color = secondaryText, style = MaterialTheme.typography.bodySmall)
