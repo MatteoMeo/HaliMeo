@@ -179,7 +179,7 @@ jobs:
             CHANGELOG.md
 
       - name: Mantieni solo le ultime due release Alpha
-        if: success()
+        if: ${{ success() }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -187,49 +187,17 @@ jobs:
         run: |
           set -euo pipefail
           echo "Controllo le release Alpha pubblicate..."
-          OLD_RELEASES="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-            --jq '[.[] | select(.tag_name | startswith("alpha-build-"))] | sort_by(.created_at) | reverse | .[2:][] | [.id, .tag_name] | @tsv')"
-          if [ -z "$OLD_RELEASES" ]; then
+          RELEASES_JSON="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100")"
+          OLD_TAGS="$(printf '%s' "$RELEASES_JSON" | jq -r '[.[] | select(.tag_name | startswith("alpha-build-"))] | sort_by(.created_at) | reverse | .[2:][] | .tag_name')"
+          if [ -z "$OLD_TAGS" ]; then
             echo "Ci sono al massimo due release Alpha: nessuna da eliminare."
             exit 0
           fi
-          while IFS=        if: success()
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CURRENT_RUN_ID: ${{ github.run_id }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "Cerco gli artefatti Alpha precedenti da eliminare..."
-          ARTIFACT_IDS="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
-            --jq '.artifacts[] | select(.name | startswith("halimeo-") and endswith("-debug-apk")) | select((.workflow_run.id | tostring) != env.CURRENT_RUN_ID) | .id')"
-          if [ -z "$ARTIFACT_IDS" ]; then
-            echo "Nessun vecchio artefatto Alpha da eliminare."
-            exit 0
-          fi
-          while IFS= read -r ARTIFACT_ID; do
-            [ -n "$ARTIFACT_ID" ] || continue
-            if gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/$ARTIFACT_ID"; then
-              echo "Eliminato artefatto precedente: $ARTIFACT_ID"
-            else
-              echo "::warning::Impossibile eliminare l'artefatto $ARTIFACT_ID"
-            fi
-          done <<< "$ARTIFACT_IDS"
-          echo "Pulizia degli artefatti Alpha completata."
-\t' read -r RELEASE_ID TAG_NAME; do
-            [ -n "$RELEASE_ID" ] || continue
-            echo "Elimino release precedente: $TAG_NAME (ID $RELEASE_ID)"
-            if gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/$RELEASE_ID"; then
-              if gh api --method DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/$TAG_NAME"; then
-                echo "Release e tag $TAG_NAME eliminati."
-              else
-                echo "::warning::Release eliminata, ma non è stato possibile eliminare il tag $TAG_NAME."
-              fi
-            else
-              echo "::warning::Impossibile eliminare la release $TAG_NAME; il tag è stato mantenuto."
-            fi
-          done <<< "$OLD_RELEASES"
+          while IFS= read -r TAG_NAME; do
+            [ -n "$TAG_NAME" ] || continue
+            echo "Elimino release Alpha precedente: $TAG_NAME"
+            gh release delete "$TAG_NAME" --cleanup-tag --yes
+          done <<< "$OLD_TAGS"
           echo "Pulizia release Alpha completata: restano le due più recenti."
 
       - name: Elimina i vecchi artefatti delle build Alpha
