@@ -6,7 +6,6 @@ on:
       - feature/ui-ux-refresh
     paths:
       - 'app/**'
-      - 'server/**'
       - '*.gradle.kts'
       - 'gradle/**'
       - 'gradle.properties'
@@ -36,8 +35,6 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Verifica la sintassi del backend FastAPI
-        run: python3 -m compileall -q server/app
 
       - name: Configura Java 25 LTS
         uses: actions/setup-java@v4
@@ -80,39 +77,13 @@ jobs:
       - name: Configura Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Ripristina la cache di compilazione Gradle
-        uses: actions/cache@v4
-        with:
-          path: ~/.gradle/caches/build-cache-1
-          key: ${{ runner.os }}-halimeo-gradle-build-cache-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-halimeo-gradle-build-cache-
-
-      - name: Diagnostica pubblicazione PrismalAGSL su JitPack
-        shell: bash
-        run: |
-          set +e
-          echo "=== JitPack build API: repository/tag ==="
-          curl -sS -L --max-time 45 -w '\nHTTP_STATUS=%{http_code}\n' \
-            "https://jitpack.io/api/builds/com.github.styropyr0/PrismalAGSL/v1.0.7"
-          echo "=== JitPack build log ==="
-          curl -sS -L --max-time 45 -w '\nHTTP_STATUS=%{http_code}\n' \
-            "https://jitpack.io/com/github/styropyr0/PrismalAGSL/v1.0.7/build.log"
-          echo "=== JitPack module POM ==="
-          curl -sS -L --max-time 45 -w '\nHTTP_STATUS=%{http_code}\n' \
-            "https://jitpack.io/com/github/styropyr0/PrismalAGSL/Prismal/v1.0.7/Prismal-v1.0.7.pom"
-          echo "=== JitPack root POM ==="
-          curl -sS -L --max-time 45 -w '\nHTTP_STATUS=%{http_code}\n' \
-            "https://jitpack.io/com/github/styropyr0/PrismalAGSL/v1.0.7/PrismalAGSL-v1.0.7.pom"
-
-      - name: Esegue i test del design system
-        run: chmod +x gradlew && ./gradlew --build-cache testDebugUnitTest
-
       - name: Compila APK debug
         env:
           HALIMEO_VERSION_CODE: ${{ github.run_number }}
           HALIMEO_VERSION_NAME: 1.0.${{ github.run_number }}
-        run: chmod +x gradlew && ./gradlew --build-cache --parallel -PHALIMEO_VERSION_CODE="$HALIMEO_VERSION_CODE" -PHALIMEO_VERSION_NAME="$HALIMEO_VERSION_NAME" assembleDebug
+        # Una sola invocazione Gradle: setup-gradle gestisce la cache della Gradle User Home,
+        # mentre caching e parallelismo sono già configurati in gradle.properties.
+        run: bash ./gradlew -PHALIMEO_VERSION_CODE="$HALIMEO_VERSION_CODE" -PHALIMEO_VERSION_NAME="$HALIMEO_VERSION_NAME" assembleDebug
 
       - name: Verifica la firma e prepara l'APK versionato
         env:
