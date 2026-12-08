@@ -423,12 +423,6 @@ private val profilePhotoRefreshState = mutableStateOf(0)
 private val reduceAnimationsState = mutableStateOf(false)
 private val reduceStaticEffectsState = mutableStateOf(false)
 private val appThemeModeState = mutableStateOf("dark")
-private val dynamicThemeEnabledState = mutableStateOf(true)
-private val dynamicThemeIntervalSecondsState = mutableIntStateOf(20)
-private val dynamicThemePresets = listOf(
-    "aurora", "deep_ocean", "sunset", "forest", "amethyst", "graphite",
-    "ruby", "citrus", "arctic", "copper", "lavender_mist", "emerald"
-)
 @Composable
 private fun haliMeoAuthBackdrop(): Brush {
     val colors = MaterialTheme.colorScheme
@@ -458,8 +452,7 @@ private val TextPrimary = Color(0xFFF5F7FA)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable private fun HaliMeoTheme(content: @Composable () -> Unit) {
-    val themeMode = appThemeModeState.value
-    val darkTheme = when (themeMode) { "light" -> false; "system" -> isSystemInDarkTheme(); else -> true }
+    val darkTheme = true
     val context = LocalContext.current
     SideEffect {
         (context as? ComponentActivity)?.window?.let { window ->
@@ -477,21 +470,18 @@ private val TextPrimary = Color(0xFFF5F7FA)
     }
     LaunchedEffect(context) {
         val prefs = context.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
-        appThemeModeState.value = prefs.getString("app_theme_mode", "dark")?.takeIf { it in setOf("dark", "light", "system") } ?: "dark"
-        val dynamicThemeEnabled = prefs.getBoolean("dynamic_theme_enabled", true)
-        dynamicThemeEnabledState.value = dynamicThemeEnabled
-        dynamicThemeIntervalSecondsState.intValue = prefs.getInt("dynamic_theme_interval_seconds", 20).coerceIn(15, 120)
-        val savedBackground = (prefs.getString("background_color", "aurora") ?: "aurora").takeUnless { it == "photo" } ?: "aurora"
-        val initialBackground = if (dynamicThemeEnabled && savedBackground !in dynamicThemePresets) "aurora" else savedBackground
-        customBackgroundColorState.value = initialBackground
+        // One consistent dark appearance and a manually selected, static atmosphere.
+        // Retire the legacy rotating-theme preference on upgrade.
+        appThemeModeState.value = "dark"
+        val savedBackground = (prefs.getString("background_color", "aurora") ?: "aurora")
+            .takeUnless { it == "photo" } ?: "aurora"
+        customBackgroundColorState.value = savedBackground
         customBackgroundUriState.value = null
-        if (!prefs.contains("dynamic_theme_enabled") || (dynamicThemeEnabled && initialBackground != savedBackground)) {
-            prefs.edit()
-                .putBoolean("dynamic_theme_enabled", dynamicThemeEnabled)
-                .putString("background_color", initialBackground)
-                .remove("background_photo")
-                .apply()
-        }
+        prefs.edit()
+            .putString("app_theme_mode", "dark")
+            .putBoolean("dynamic_theme_enabled", false)
+            .remove("dynamic_theme_interval_seconds")
+            .apply()
         backgroundBlurState.value = prefs.getFloat("background_blur", 0f)
         backgroundOverlayState.value = prefs.getFloat("background_overlay", 0.48f)
         ambientLightState.floatValue = prefs.getFloat("ambient_light_intensity", 0.78f).coerceIn(0.2f, 1f)
@@ -505,24 +495,6 @@ private val TextPrimary = Color(0xFFF5F7FA)
         val preferredHz = prefs.getInt("preferred_refresh_rate", 0).coerceIn(0, 120)
         (context as? ComponentActivity)?.window?.let { window ->
             window.attributes = window.attributes.apply { preferredRefreshRate = preferredHz.toFloat() }
-        }
-    }
-    LaunchedEffect(
-        dynamicThemeEnabledState.value,
-        dynamicThemeIntervalSecondsState.intValue,
-        reduceAnimationsState.value
-    ) {
-        if (dynamicThemeEnabledState.value && !reduceAnimationsState.value) {
-            val prefs = context.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
-            while (dynamicThemeEnabledState.value && !reduceAnimationsState.value) {
-                delay(dynamicThemeIntervalSecondsState.intValue.coerceIn(15, 120) * 1000L)
-                val current = customBackgroundColorState.value
-                val currentIndex = dynamicThemePresets.indexOf(current)
-                val next = dynamicThemePresets[(currentIndex + 1).mod(dynamicThemePresets.size)]
-                customBackgroundColorState.value = next
-                customBackgroundUriState.value = null
-                prefs.edit().putString("background_color", next).remove("background_photo").apply()
-            }
         }
     }
     val staticFontWidth = 100f
@@ -1373,9 +1345,9 @@ private fun HaliMeoAmbientBackdrop(modifier: Modifier = Modifier) {
             Modifier.align(Alignment.TopCenter).offset(x = driftX.dp, y = (-140).dp + driftY.dp).size(520.dp)
                 .background(
                     Brush.radialGradient(
-                        0.0f to palette.primary.copy(alpha = 0.72f * glow),
-                        0.38f to palette.secondary.copy(alpha = 0.38f * glow),
-                        0.72f to palette.primary.copy(alpha = 0.12f * glow),
+                        0.0f to palette.primary.copy(alpha = 0.40f * glow),
+                        0.38f to palette.secondary.copy(alpha = 0.22f * glow),
+                        0.72f to palette.primary.copy(alpha = 0.07f * glow),
                         1.0f to Color.Transparent
                     ), RoundedCornerShape(50)
                 )
@@ -1384,9 +1356,9 @@ private fun HaliMeoAmbientBackdrop(modifier: Modifier = Modifier) {
             Modifier.align(Alignment.CenterStart).offset(x = (-195).dp - driftX.dp * 0.55f, y = 40.dp + driftY.dp).size(440.dp)
                 .background(
                     Brush.radialGradient(
-                        0.0f to palette.tertiary.copy(alpha = 0.48f * glow),
-                        0.46f to palette.primary.copy(alpha = 0.22f * glow),
-                        0.78f to palette.tertiary.copy(alpha = 0.08f * glow),
+                        0.0f to palette.tertiary.copy(alpha = 0.27f * glow),
+                        0.46f to palette.primary.copy(alpha = 0.14f * glow),
+                        0.78f to palette.tertiary.copy(alpha = 0.045f * glow),
                         1.0f to Color.Transparent
                     ), RoundedCornerShape(50)
                 )
@@ -1395,11 +1367,25 @@ private fun HaliMeoAmbientBackdrop(modifier: Modifier = Modifier) {
             Modifier.align(Alignment.BottomEnd).offset(x = 180.dp - driftX.dp * 0.45f, y = 150.dp - driftY.dp).size(460.dp)
                 .background(
                     Brush.radialGradient(
-                        0.0f to palette.secondary.copy(alpha = 0.46f * glow),
-                        0.42f to palette.primary.copy(alpha = 0.24f * glow),
-                        0.78f to palette.secondary.copy(alpha = 0.08f * glow),
+                        0.0f to palette.secondary.copy(alpha = 0.30f * glow),
+                        0.42f to palette.primary.copy(alpha = 0.16f * glow),
+                        0.78f to palette.secondary.copy(alpha = 0.045f * glow),
                         1.0f to Color.Transparent
                     ), RoundedCornerShape(50)
+                )
+        )
+        Box(
+            Modifier.align(Alignment.Center).offset(x = 18.dp, y = 12.dp).size(760.dp, 250.dp)
+                .graphicsLayer { rotationZ = -16f }
+                .background(
+                    Brush.horizontalGradient(
+                        0f to Color.Transparent,
+                        0.22f to palette.secondary.copy(alpha = 0.035f * glow),
+                        0.48f to palette.primary.copy(alpha = 0.095f * glow),
+                        0.72f to palette.tertiary.copy(alpha = 0.055f * glow),
+                        1f to Color.Transparent
+                    ),
+                    RoundedCornerShape(50)
                 )
         )
     }
@@ -1441,12 +1427,13 @@ private fun FloatingNavItem(
 private fun SettingsCategoryIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color) {
     Box(
         modifier = Modifier
-            .size(42.dp)
+            .size(44.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(tint.copy(alpha = if (androidx.compose.foundation.isSystemInDarkTheme()) 0.22f else 0.12f)),
+            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.22f), tint.copy(alpha = 0.10f))))
+            .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(14.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
     }
 }
 
@@ -1515,9 +1502,9 @@ private fun SettingsScreen(
     val settingsAccent = MaterialTheme.colorScheme.primary
     val settingsAuthGlassStyle = remember(settingsAccent) {
         HazeBlurStyle {
-            backgroundColor(Color(0xFF26344B).copy(alpha = 0.94f))
-            colorEffects(listOf(HazeColorEffect.tint(settingsAccent.copy(alpha = 0.045f))))
-            fallbackColorEffect(HazeColorEffect.tint(Color(0xFF202C42).copy(alpha = 0.98f)))
+            backgroundColor(Color(0xFF26344B).copy(alpha = 0.80f))
+            colorEffects(listOf(HazeColorEffect.tint(settingsAccent.copy(alpha = 0.055f))))
+            fallbackColorEffect(HazeColorEffect.tint(Color(0xFF202C42).copy(alpha = 0.86f)))
         }
     }
 
@@ -1743,9 +1730,9 @@ private fun SettingsScreen(
                     .background(
                         Brush.linearGradient(
                             listOf(
-                                Color(0xFF394B68).copy(alpha = 0.76f),
-                                Color(0xFF26364F).copy(alpha = 0.88f),
-                                Color(0xFF202B40).copy(alpha = 0.94f)
+                                Color(0xFF536681).copy(alpha = 0.42f),
+                                Color(0xFF344762).copy(alpha = 0.56f),
+                                Color(0xFF202B40).copy(alpha = 0.68f)
                             )
                         )
                     )
@@ -1793,7 +1780,7 @@ private fun SettingsScreen(
                     shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
                     effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
                     onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFF9AA8C5).copy(alpha = 0.018f), settingsAccent.copy(alpha = 0.045f), Color(0xFF1D2A40).copy(alpha = 0.40f))))
+                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
                     }
                 )
             else Modifier)
@@ -2116,7 +2103,7 @@ private fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF35435C).copy(alpha = 0.64f), Color(0xFF293951).copy(alpha = 0.80f), Color(0xFF202F49).copy(alpha = 0.88f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
                 .clickable(interactionSource = invitesCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "invites" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -2247,13 +2234,13 @@ private fun SettingsScreen(
                     shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
                     effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
                     onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFF9AA8C5).copy(alpha = 0.018f), settingsAccent.copy(alpha = 0.045f), Color(0xFF1D2A40).copy(alpha = 0.40f))))
+                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
                     }
                 )
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF35435C).copy(alpha = 0.64f), Color(0xFF293951).copy(alpha = 0.80f), Color(0xFF202F49).copy(alpha = 0.88f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 
                 .clickable(interactionSource = appearanceCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appearance" },
@@ -2265,8 +2252,8 @@ private fun SettingsScreen(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingsCategoryIcon(Icons.Default.Palette, Color(0xFF9A78E8))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("THEME STUDIO", color = accentText, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                        if (selectedSettingsPage == null) Text("Palette, atmosfere, luce e prestazioni", color = secondaryText, style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text("THEME CENTER", color = accentText, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        if (selectedSettingsPage == null) Text("Sfondi, accenti e fluidità", color = secondaryText, style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Theme Center", tint = accentText)
                 }
@@ -2274,7 +2261,7 @@ private fun SettingsScreen(
                 AnimatedVisibility(visible = selectedSettingsPage == "appearance", enter = fadeIn(tween(90)), exit = fadeOut(tween(70))) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("PERSONALIZZA IL VETRO", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
-                Text("Colori, atmosfera e fluidità del vostro spazio.", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
+                Text("Un sistema visivo coerente: sfondo, luce, accenti e superfici satin.", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
                 var themeCenterTab by remember { mutableStateOf("atmosphere") }
                 SingleChoiceSegmentedButtonRow(
                     modifier = Modifier.fillMaxWidth()
@@ -2284,7 +2271,7 @@ private fun SettingsScreen(
                         .padding(4.dp),
                     space = 3.dp
                 ) {
-                    listOf("atmosphere" to "Atmosfera", "colors" to "Colori", "fluidity" to "Fluidità").forEachIndexed { index, item ->
+                    listOf("atmosphere" to "Sfondo", "colors" to "Accenti", "fluidity" to "Prestazioni").forEachIndexed { index, item ->
                         SegmentedButton(
                             selected = themeCenterTab == item.first,
                             onClick = {
@@ -2304,56 +2291,26 @@ private fun SettingsScreen(
                     }
                 }
                 if (themeCenterTab == "atmosphere") {
-                LaunchedEffect(Unit) {
-                    if (appThemeModeState.value != "dark") {
-                        appThemeModeState.value = "dark"
-                        generalPrefs.edit().putString("app_theme_mode", "dark").apply()
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                        .background(Brush.verticalGradient(listOf(
+                            Color(0xFF8FA5C5).copy(alpha = 0.14f),
+                            Color(0xFF435673).copy(alpha = 0.20f),
+                            Color(0xFF26364F).copy(alpha = 0.30f)
+                        )))
+                        .border(1.dp, Color(0xFFC3D0E7).copy(alpha = 0.18f), RoundedCornerShape(22.dp))
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Tema dinamico", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "L'atmosfera cambia gradualmente tra i preset, con colori e sfondi coordinati.",
-                            color = secondaryText,
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        Text("Atmosfera statica", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     }
-                    Switch(
-                        checked = dynamicThemeEnabledState.value,
-                        onCheckedChange = { enabled ->
-                            dynamicThemeEnabledState.value = enabled
-                            generalPrefs.edit().putBoolean("dynamic_theme_enabled", enabled).apply()
-                            if (enabled && backgroundColor !in dynamicThemePresets) {
-                                backgroundColor = "aurora"
-                                customBackgroundColorState.value = "aurora"
-                                customBackgroundUriState.value = null
-                                generalPrefs.edit().putString("background_color", "aurora").remove("background_photo").apply()
-                            }
-                        }
+                    Text(
+                        "Scegli una sola atmosfera: resta attiva finché non decidi di cambiarla. Nessun cambio automatico in background.",
+                        color = secondaryText,
+                        style = MaterialTheme.typography.bodySmall
                     )
-                }
-                if (dynamicThemeEnabledState.value) {
-                    Text("Frequenza di cambio", color = primaryText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        listOf(30 to "30 sec", 60 to "1 min", 90 to "1:30", 120 to "2 min").forEachIndexed { index, item ->
-                            SegmentedButton(
-                                selected = dynamicThemeIntervalSecondsState.intValue == item.first,
-                                onClick = {
-                                    dynamicThemeIntervalSecondsState.intValue = item.first
-                                    generalPrefs.edit().putInt("dynamic_theme_interval_seconds", item.first).apply()
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(index, 3, RoundedCornerShape(16.dp))
-                            ) { Text(item.second, maxLines = 1) }
-                        }
-                    }
-                    if (reduceAnimationsState.value) {
-                        Text("Il tema dinamico è in pausa perché è attiva la riduzione delle animazioni.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
-                    }
                 }
                 val activeAtmosphere = haliMeoAnimatedAtmosphere(backgroundColor)
                 Box(
@@ -2377,8 +2334,8 @@ private fun SettingsScreen(
                         Text("ANTEPRIMA DEL VOSTRO SPAZIO", color = Color.White.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.1.sp, fontWeight = FontWeight.Bold)
                         Row(
                             Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(19.dp))
-                                .background(Color.White.copy(alpha = if (isHaliMeoDark()) 0.13f else 0.52f))
-                                .border(1.dp, Color.White.copy(alpha = 0.24f), RoundedCornerShape(19.dp))
+                                .background(Brush.verticalGradient(listOf(Color(0xFFB8C9E4).copy(alpha = 0.22f), Color(0xFF7086A8).copy(alpha = 0.26f), Color(0xFF263A57).copy(alpha = 0.38f))))
+                                .border(1.dp, Color(0xFFD8E5F8).copy(alpha = 0.34f), RoundedCornerShape(19.dp))
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -2391,7 +2348,7 @@ private fun SettingsScreen(
                     }
                 }
                 Text("Luce ambientale", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text("Regola quanto risaltano i riflessi e le sfumature dello sfondo.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
+                Text("Una luce controllata mantiene lo sfondo profondo e rende leggibili riflessi e bordi del vetro.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
                 var ambientIntensity by remember { mutableFloatStateOf(ambientLightState.floatValue) }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text("Discreta", color = secondaryText, style = MaterialTheme.typography.labelSmall)
@@ -2418,7 +2375,7 @@ private fun SettingsScreen(
                     Text("Intensa", color = secondaryText, style = MaterialTheme.typography.labelSmall)
                 }
                 Text("Atmosfere", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text("Atmosfere complete con sfondo, luce e accenti coordinati.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
+                Text("Sfondi scuri e sfumature morbide, progettati per far emergere le schede traslucide.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
                 val atmosphereOptions = remember {
                     listOf(
                     "aurora" to "Aurora",
@@ -2445,16 +2402,12 @@ private fun SettingsScreen(
                             modifier = Modifier.width(86.dp).clip(RoundedCornerShape(20.dp))
                                 .clickable {
                                     settingsFeedbackView.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-                                    // A manual choice must take control immediately; otherwise
-                                    // the dynamic scheduler replaces it at the next interval.
-                                    dynamicThemeEnabledState.value = false
                                     backgroundColor = option.first
                                     backgroundPhoto = null
                                     customBackgroundColorState.value = option.first
                                     customBackgroundUriState.value = null
                                     ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
                                         .edit()
-                                        .putBoolean("dynamic_theme_enabled", false)
                                         .putString("background_color", option.first)
                                         .remove("background_photo")
                                         .apply()
@@ -2527,15 +2480,12 @@ private fun SettingsScreen(
                         Column(
                             modifier = Modifier.width(64.dp).clip(RoundedCornerShape(16.dp))
                                 .clickable {
-                                    // Manual palette selection disables the rotating theme.
-                                    dynamicThemeEnabledState.value = false
                                     backgroundColor = option.first
                                     backgroundPhoto = null
                                     customBackgroundColorState.value = option.first
                                     customBackgroundUriState.value = null
                                     ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
                                         .edit()
-                                        .putBoolean("dynamic_theme_enabled", false)
                                         .putString("background_color", option.first)
                                         .remove("background_photo")
                                         .apply()
@@ -2560,7 +2510,7 @@ private fun SettingsScreen(
                         }
                     }
                 }
-                Text("Il colore selezionato aggiorna gli accenti dell’interfaccia. La scelta manuale mette in pausa l’atmosfera automatica.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
+                Text("L'accento colora icone, indicatori e controlli; lo sfondo resta stabile per mantenere profondità e contrasto.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
                 Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
                 val iconChoices = remember {
                     listOf(
@@ -2780,13 +2730,13 @@ private fun SettingsScreen(
                     shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
                     effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
                     onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFF9AA8C5).copy(alpha = 0.018f), settingsAccent.copy(alpha = 0.045f), Color(0xFF1D2A40).copy(alpha = 0.40f))))
+                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
                     }
                 )
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF35435C).copy(alpha = 0.64f), Color(0xFF293951).copy(alpha = 0.80f), Color(0xFF202F49).copy(alpha = 0.88f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
                 .clickable(interactionSource = dateCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "date" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -2852,13 +2802,13 @@ private fun SettingsScreen(
                     shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
                     effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
                     onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFF9AA8C5).copy(alpha = 0.018f), settingsAccent.copy(alpha = 0.045f), Color(0xFF1D2A40).copy(alpha = 0.40f))))
+                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
                     }
                 )
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF35435C).copy(alpha = 0.64f), Color(0xFF293951).copy(alpha = 0.80f), Color(0xFF202F49).copy(alpha = 0.88f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
                 .clickable(interactionSource = syncCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "sync" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -2951,13 +2901,13 @@ private fun SettingsScreen(
                     shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
                     effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
                     onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFF9AA8C5).copy(alpha = 0.018f), settingsAccent.copy(alpha = 0.045f), Color(0xFF1D2A40).copy(alpha = 0.40f))))
+                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
                     }
                 )
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF35435C).copy(alpha = 0.64f), Color(0xFF293951).copy(alpha = 0.80f), Color(0xFF202F49).copy(alpha = 0.88f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
                 .clickable(interactionSource = appInfoInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appInfo" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -3016,13 +2966,13 @@ private fun SettingsScreen(
                     shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
                     effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
                     onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFF9AA8C5).copy(alpha = 0.018f), settingsAccent.copy(alpha = 0.045f), Color(0xFF1D2A40).copy(alpha = 0.40f))))
+                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
                     }
                 )
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF35435C).copy(alpha = 0.64f), Color(0xFF293951).copy(alpha = 0.80f), Color(0xFF202F49).copy(alpha = 0.88f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
                 .clickable { if (developerUnlocked) selectedSettingsPage = "developer" else { showDeveloperPinDialog = true; developerPin = ""; developerPinError = false } }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -3283,9 +3233,9 @@ private fun AuthScreen(
         HazeBlurStyle {
             // Keep the same backdrop diffusion, but neutralize the milky veil
             // with a restrained blue-slate base underneath the glass.
-            backgroundColor(Color(0xFF26344B).copy(alpha = 0.94f))
-            colorEffects(listOf(HazeColorEffect.tint(accent.copy(alpha = 0.045f))))
-            fallbackColorEffect(HazeColorEffect.tint(Color(0xFF202C42).copy(alpha = 0.98f)))
+            backgroundColor(Color(0xFF26344B).copy(alpha = 0.80f))
+            colorEffects(listOf(HazeColorEffect.tint(accent.copy(alpha = 0.055f))))
+            fallbackColorEffect(HazeColorEffect.tint(Color(0xFF202C42).copy(alpha = 0.86f)))
         }
     }
     // Inputs share the card's softer haze, but keep the satin finish of the
@@ -3317,7 +3267,7 @@ private fun AuthScreen(
         .shadow(20.dp, RoundedCornerShape(36.dp), ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.22f))
         .clip(RoundedCornerShape(36.dp))
         .hazeBlur(HazeInput.Sources(authHaze), authCardBlurStyle)
-        .background(Brush.verticalGradient(listOf(Color(0xFF35435C).copy(alpha = 0.64f), Color(0xFF293951).copy(alpha = 0.80f), Color(0xFF202F49).copy(alpha = 0.88f))))
+        .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
         .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(36.dp))
         .drawPrismalGlass(
             backdrop = prismalBackdrop,
