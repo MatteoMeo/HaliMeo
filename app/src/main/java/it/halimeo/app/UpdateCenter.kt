@@ -10,8 +10,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -57,9 +55,6 @@ private fun ensureUpdateNotificationChannel(context: Context) {
             .apply { description = "Nuove versioni di HaliMeo" }
     )
 }
-
-private fun notificationsAllowed(context: Context): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
 internal fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
     if (item == null || item.versionCode <= BuildConfig.VERSION_CODE.toLong()) return

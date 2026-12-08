@@ -218,9 +218,11 @@ import kotlin.math.roundToInt
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    when (pagerState.currentPage) {
-                        0 -> "Diario"
-                        1 -> "Viaggi"
+                    when {
+                        currentRoute.startsWith("memory/") -> "Ricordo"
+                        currentRoute == "tripMonaco" -> "Missione Monaco"
+                        pagerState.currentPage == 0 -> "Diario"
+                        pagerState.currentPage == 1 -> "Viaggi"
                         else -> "Impostazioni"
                     },
                     modifier = Modifier.weight(1f),
@@ -304,7 +306,7 @@ import kotlin.math.roundToInt
                     )
                 }
             }
-        ,bottomBar={}, floatingActionButton = {}, content = { padding ->
+        }, bottomBar = {}, floatingActionButton = {}, content = { padding ->
         NavHost(
             navController = nav,
             startDestination = "main",
