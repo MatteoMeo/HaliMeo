@@ -1,5 +1,8 @@
 package it.halimeo.app
 
+import it.halimeo.app.feature.auth.SocialAuthButton
+import it.halimeo.app.ui.components.AnimatedPageTitle
+
 import it.halimeo.app.core.platform.applyLauncherIcon
 import it.halimeo.app.core.settings.readBackgroundBrightness
 
@@ -2899,67 +2902,6 @@ private fun InviteActivationScreen(
 }
 
 @Composable
-private fun SocialAuthButton(
-    provider: String,
-    label: String,
-    enabled: Boolean,
-    loading: Boolean,
-    onClick: () -> Unit
-) {
-    val isGoogle = provider == "google"
-    val background = if (isGoogle) Color.White else Color(0xFF1877F2)
-    val foreground = if (isGoogle) Color(0xFF202124) else Color.White
-    Row(
-        Modifier.fillMaxWidth()
-            .height(52.dp)
-            .clip(RoundedCornerShape(50))
-            .background(background)
-            .graphicsLayer { alpha = if (enabled) 1f else 0.58f }
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 17.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            Modifier.size(29.dp)
-                .clip(CircleShape)
-                .background(if (isGoogle) Color.Transparent else Color.White),
-            contentAlignment = Alignment.Center
-        ) {
-            if (loading) {
-                CircularProgressIndicator(
-                    Modifier.size(17.dp),
-                    color = if (isGoogle) Color(0xFF4285F4) else Color(0xFF1877F2),
-                    strokeWidth = 2.dp
-                )
-            } else if (isGoogle) {
-                Image(
-                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_google_logo),
-                    contentDescription = "Google",
-                    modifier = Modifier.size(22.dp)
-                )
-            } else {
-                Text(
-                    "f",
-                    color = Color(0xFF1877F2),
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 23.sp,
-                    style = MaterialTheme.typography.titleLarge
-                )
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Text(
-            label,
-            color = foreground,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold
-        )
-        Spacer(Modifier.weight(1f))
-        Spacer(Modifier.width(29.dp))
-    }
-}
-
-@Composable
 private fun AuthScreen(
     onLogin: (String, String, (String) -> Unit) -> Unit,
     onRegister: (String, String, String, (String) -> Unit) -> Unit,
@@ -5483,39 +5425,6 @@ private fun EditScreen(
     }
     }
 }
-@Composable
-private fun AnimatedPageTitle(
-    title: String,
-    style: androidx.compose.ui.text.TextStyle
-) {
-    var entered by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { entered = true }
-    val progress by animateFloatAsState(
-        targetValue = if (entered || reduceAnimationsState.value) 1f else 0.94f,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else spring(dampingRatio = 0.88f, stiffness = 420f),
-        label = "pageTitleEntrance"
-    )
-    val alpha by animateFloatAsState(
-        targetValue = if (entered || reduceAnimationsState.value) 1f else 0.55f,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else tween(90),
-        label = "pageTitleAlpha"
-    )
-    Text(
-        title,
-        modifier = Modifier.graphicsLayer {
-            scaleX = progress
-            scaleY = progress
-            this.alpha = alpha
-            translationY = (1f - progress) * 12.dp.toPx()
-            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-        },
-        color = MaterialTheme.colorScheme.onSurface,
-        style = style,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.6).sp
-    )
-}
-
 @Composable
 private fun TripsScreen(onOpenMonaco: () -> Unit) {
     val tripsHaze = rememberHazeState()
