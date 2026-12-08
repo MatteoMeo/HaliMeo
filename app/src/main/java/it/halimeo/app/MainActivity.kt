@@ -3162,7 +3162,7 @@ private fun InviteActivationScreen(
                 ) { Text("Esci da questo account") }
             }
         }
-    }    }
+    }
 }
 
 @Composable
