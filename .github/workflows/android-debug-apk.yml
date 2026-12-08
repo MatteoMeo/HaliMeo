@@ -122,6 +122,10 @@ jobs:
           path: |
             app/build/compose-reports
             app/build/compose-metrics
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.txt
+            app/build/reports/lint-results-debug.xml
+            app/schemas
           if-no-files-found: ignore
           retention-days: 7
 

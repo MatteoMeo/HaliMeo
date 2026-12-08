@@ -81,12 +81,19 @@ class DiaryRepository(context: Context) {
         return Uri.fromFile(destination).toString()
     }
 
-    private fun deleteManagedPhoto(uri: String?) {
-        if (uri.isNullOrBlank()) return
-        val parsed = Uri.parse(uri)
-        val path = parsed.path ?: return
-        if (parsed.scheme == "file" && File(path).parentFile?.canonicalFile == photoDir.canonicalFile) {
-            File(path).delete()
+    private suspend fun deleteManagedPhoto(uri: String?) {
+        withContext(Dispatchers.IO) {
+            if (uri.isNullOrBlank()) return@withContext
+            try {
+                val parsed = Uri.parse(uri)
+                val path = parsed.path ?: return@withContext
+                val file = File(path)
+                if (parsed.scheme == "file" && file.parentFile?.canonicalFile == photoDir.canonicalFile) {
+                    file.delete()
+                }
+            } catch (_: Exception) {
+                // Cleanup is best-effort; never fail a successful diary save or sync.
+            }
         }
     }
 
@@ -102,7 +109,7 @@ class DiaryRepository(context: Context) {
         val removedPhoto = photoUri == "" && old?.photoUri != null
         val storedPhoto = when {
             photoUri == "" -> null
-            photoChanged -> withContext(Dispatchers.IO) { importPhoto(photoUri!!, entryId) }
+            photoChanged -> withContext(Dispatchers.IO) { importPhoto(photoUri, entryId) }
             else -> old?.photoUri
         }
         dao.upsert(DiaryEntry(
@@ -118,7 +125,7 @@ class DiaryRepository(context: Context) {
         // Content-provider reads, bitmap decoding/compression and managed-file cleanup
         // must never execute on the caller (often the main) thread.
         if (photoChanged || removedPhoto) {
-            withContext(Dispatchers.IO) { deleteManagedPhoto(old?.photoUri) }
+            deleteManagedPhoto(old?.photoUri)
         }
     }
 
