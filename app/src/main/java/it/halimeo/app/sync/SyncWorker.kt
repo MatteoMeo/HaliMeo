@@ -8,7 +8,14 @@ import kotlinx.coroutines.withContext
 class SyncWorker(c:Context,p:WorkerParameters):CoroutineWorker(c,p) {
     override suspend fun doWork()=withContext(Dispatchers.IO) {
         try { DiaryRepository(applicationContext).syncNow(); Result.success() }
-        catch (_:Exception) { if(runAttemptCount<5) Result.retry() else Result.failure() }
+        catch (error: Exception) {
+            android.util.Log.w(
+                "HaliMeoSync",
+                "Sync failed (attempt ${runAttemptCount + 1}/6): ${error.javaClass.simpleName}: ${error.message}",
+                error
+            )
+            if (runAttemptCount < 5) Result.retry() else Result.failure()
+        }
     }
 }
 object SyncScheduler {
