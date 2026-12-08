@@ -1623,15 +1623,6 @@ private fun SettingsScreen(
         }
     }
 
-    val settingsGlassTint = MaterialTheme.colorScheme.primary
-    val settingsGlassStyle = remember(settingsGlassTint) {
-        HazeBlurStyle {
-            // Keep settings on the exact same deep, neutral blue-slate glass as authentication.
-            backgroundColor(Color(0xFF26344B).copy(alpha = 0.94f))
-            colorEffects(listOf(HazeColorEffect.tint(settingsGlassTint.copy(alpha = 0.045f))))
-            fallbackColorEffect(HazeColorEffect.tint(Color(0xFF202C42).copy(alpha = 0.96f)))
-        }
-    }
     val settingsScrollState = rememberScrollState()
     BackHandler(enabled = selectedSettingsPage != null) { selectedSettingsPage = null }
     LaunchedEffect(selectedSettingsPage) { settingsScrollState.scrollTo(0) }
@@ -1663,7 +1654,12 @@ private fun SettingsScreen(
         animationSpec = if (reduceAnimationsState.value) tween(0) else tween(90, easing = OneUiMotionEasing),
         label = "settingsTitleScale"
     )
-    Column(Modifier.fillMaxSize().background(Color.Transparent).hazeSource(settingsHaze)) {
+    Column(
+        Modifier.fillMaxSize()
+            .background(Color.Transparent)
+            .prismalGlassLayer(settingsPrismalBackdrop)
+            .hazeSource(settingsHaze)
+    ) {
         // A dedicated route header replaces accordion toggles with clear page navigation.
         Row(
             Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 20.dp, bottom = 8.dp),
