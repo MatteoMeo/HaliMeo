@@ -19,6 +19,11 @@ jobs:
     name: Mantieni le ultime due release Alpha
     runs-on: ubuntu-latest
     steps:
+      - name: Scarica il repository per la gestione dei tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Rimuovi le release Alpha superate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
