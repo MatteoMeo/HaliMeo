@@ -7,7 +7,6 @@ import it.halimeo.app.core.time.*
 import it.halimeo.app.feature.diary.*
 import it.halimeo.app.ui.backgrounds.*
 import android.webkit.*
-import androidx.activity.ComponentActivity
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -32,8 +31,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -187,7 +187,7 @@ internal fun AuthScreen(
     var info by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val authActivity = LocalContext.current as ComponentActivity
+    val authActivity = LocalActivity.current as? ComponentActivity ?: return
     var socialBusy by remember { mutableStateOf(false) }
     var serverOnline by remember { mutableStateOf<Boolean?>(null) }
     var serverMessage by remember { mutableStateOf("Verifica connessione…") }
