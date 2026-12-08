@@ -1,5 +1,7 @@
 package it.halimeo.app
 
+import it.halimeo.app.feature.auth.authTextFieldColors
+
 import it.halimeo.app.feature.auth.InviteActivationScreen
 
 import it.halimeo.app.feature.trips.MissionScreen
@@ -269,23 +271,6 @@ private fun haliMeoVisualTokens(): HaliMeoVisualTokens {
 
 @Composable
 private fun frostedEdgeColor(): Color = haliMeoVisualTokens().outline
-
-@Composable
-private fun authTextFieldColors(accent: Color) = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = Color.Transparent,
-    unfocusedBorderColor = Color.Transparent,
-    focusedContainerColor = Color.Transparent,
-    unfocusedContainerColor = Color.Transparent,
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.94f),
-    focusedLabelColor = accent,
-    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    cursorColor = accent,
-    focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    focusedLeadingIconColor = accent,
-    unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
-)
 
 @Composable
 private fun haliMeoTextFieldColors() = OutlinedTextFieldDefaults.colors(
