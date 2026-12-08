@@ -1378,61 +1378,12 @@ private fun SettingsScreen(
                 .prismalGlassLayer(settingsPrismalBackdrop)
         )
         Column(Modifier.fillMaxSize().background(Color.Transparent).hazeSource(settingsHaze)) {
-        // A dedicated route header replaces accordion toggles with clear page navigation.
-        Row(
-            Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 20.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (selectedSettingsPage != null) {
-                IconButton(onClick = { selectedSettingsPage = null }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Torna alle impostazioni", tint = MaterialTheme.colorScheme.onSurface)
-                }
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(
-                when (selectedSettingsPage) {
-                    "profile" -> "Profilo e account"
-                    "invites" -> "Inviti"
-                    "appearance" -> "Theme Center"
-                    "date" -> "Date speciali"
-                    "sync" -> "Sincronizzazione"
-                    "appInfo" -> "Informazioni app"
-                    "developer" -> "Opzioni sviluppatore"
-                    else -> "Impostazioni"
-                },
-                modifier = Modifier.graphicsLayer {
-                    scaleX = settingsTitleScale
-                    scaleY = settingsTitleScale
-                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-                },
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.headlineLarge.copy(letterSpacing = (-0.65).sp),
-                fontWeight = FontWeight.Bold,
-                maxLines = 1
-            )
-            Text(
-                when (selectedSettingsPage) {
-                    "profile" -> "Gestisci il tuo profilo e account."
-                    "invites" -> "Gestisci gli inviti al vostro spazio."
-                    "appearance" -> "Personalizza colori, sfondo e atmosfera."
-                    "date" -> "Ricorrenze e promemoria importanti."
-                    "sync" -> "Backup e stato dei vostri ricordi."
-                    "appInfo" -> "Versione, aggiornamenti e dettagli."
-                    "developer" -> "Strumenti avanzati e server."
-                    else -> "Personalizza il vostro spazio."
-                },
-                modifier = Modifier.height(if (settingsHeaderCollapsed) 0.dp else 26.dp).graphicsLayer {
-                    alpha = if (settingsHeaderCollapsed) 0f else 1f
-                    translationY = if (settingsHeaderCollapsed) -4.dp.toPx() else 0f
-                },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Clip
-            )
-            }
-        }
+        SettingsRouteHeader(
+            selectedPage = selectedSettingsPage,
+            collapsed = settingsHeaderCollapsed,
+            titleScale = settingsTitleScale,
+            onBack = { selectedSettingsPage = null }
+        )
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(settingsScrollState).padding(start = 8.dp, end = 8.dp, bottom = 116.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
