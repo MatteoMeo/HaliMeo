@@ -101,6 +101,11 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
 
+composeCompiler {
+    reportsDestination = layout.buildDirectory.dir("compose-reports")
+    metricsDestination = layout.buildDirectory.dir("compose-metrics")
+}
+
 baselineProfile {
     mergeIntoMain = true
     saveInSrc = true

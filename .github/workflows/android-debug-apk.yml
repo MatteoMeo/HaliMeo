@@ -114,6 +114,17 @@ jobs:
         # mentre caching e parallelismo sono già configurati in gradle.properties.
         run: bash ./gradlew --configuration-cache --configuration-cache-problems=warn --build-cache --parallel --max-workers=2 -PHALIMEO_VERSION_CODE="$HALIMEO_VERSION_CODE" -PHALIMEO_VERSION_NAME="$HALIMEO_VERSION_NAME" assembleDebug assembleRelease :baselineprofile:assemble testDebugUnitTest lintDebug
 
+      - name: Pubblica metriche Compose Compiler
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compose-compiler-reports
+          path: |
+            app/build/compose-reports
+            app/build/compose-metrics
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Verifica la firma e prepara l'APK versionato
         env:
           HALIMEO_VERSION_NAME: 1.1.0-alpha.${{ github.run_number }}
