@@ -213,7 +213,7 @@ import kotlin.math.roundToInt
         modifier = Modifier.fillMaxSize().padding(start = if (useNavigationRail) 88.dp else 0.dp),
         containerColor=Color.Transparent,topBar = {
             Row(
-                Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 16.dp),
+                Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(48.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
