@@ -13,7 +13,6 @@ import it.halimeo.app.feature.settings.SettingsScreen
 import it.halimeo.app.feature.settings.SettingsScreenState
 import it.halimeo.app.feature.settings.SettingsScreenVisuals
 
-import it.halimeo.app.core.settings.readBackgroundBrightness
 
 import it.halimeo.app.ui.components.navigation.FloatingNavItem
 
@@ -28,9 +27,7 @@ import android.webkit.*
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.compose.setContent
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,7 +38,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
