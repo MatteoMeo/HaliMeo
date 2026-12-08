@@ -27,6 +27,7 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 
 class DiaryRepository(context: Context) {
@@ -91,7 +92,11 @@ class DiaryRepository(context: Context) {
                 if (parsed.scheme == "file" && file.parentFile?.canonicalFile == photoDir.canonicalFile) {
                     file.delete()
                 }
-            } catch (_: Exception) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: IOException) {
+                // Cleanup is best-effort; never fail a successful diary save or sync.
+            } catch (_: SecurityException) {
                 // Cleanup is best-effort; never fail a successful diary save or sync.
             }
         }
