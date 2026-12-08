@@ -1168,7 +1168,6 @@ private fun SettingsScreen(
     var showDeveloperPinDialog by remember { mutableStateOf(false) }
     var developerPin by remember { mutableStateOf("") }
     var developerPinError by remember { mutableStateOf(false) }
-    var serverDraft by remember { mutableStateOf(ApiClient.baseUrl()) }
     var serverBusy by remember { mutableStateOf(false) }
     var developerStatus by remember { mutableStateOf("") }
     var profileAccountId by remember { mutableStateOf("") }
@@ -1292,15 +1291,15 @@ private fun SettingsScreen(
     val profilePhotoBitmap by produceState<android.graphics.Bitmap?>(initialValue = null, profilePhotoUri, ctx) {
         value = if (selectedSettingsPage == "profile") profilePhotoUri?.let { decodeScaledBitmap(ctx, it, maxDimension = 320) } else null
     }
-    var specialDateLabel by remember { mutableStateOf(ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE).getString("special_date_label", "") ?: "") }
-    var specialDate by remember { mutableStateOf(ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE).getString("special_date", "")?.let { displayHaliMeoDate(it) } ?: "") }
-    var specialDates by remember { mutableStateOf(readHaliMeoSpecialDates(ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE))) }
-    var backgroundColor by remember { mutableStateOf(ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE).getString("background_color", "default") ?: "default") }
+    var specialDateLabel by remember { mutableStateOf(generalPrefs.getString("special_date_label", "") ?: "") }
+    var specialDate by remember { mutableStateOf(generalPrefs.getString("special_date", "")?.let { displayHaliMeoDate(it) } ?: "") }
+    var specialDates by remember { mutableStateOf(readHaliMeoSpecialDates(generalPrefs)) }
+    var backgroundColor by remember { mutableStateOf(generalPrefs.getString("background_color", "default") ?: "default") }
     var selectedAppIcon by remember { mutableStateOf(generalPrefs.getString("app_icon_variant", "ocean") ?: "ocean") }
-    var backgroundPhoto by remember { mutableStateOf(ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE).getString("background_photo", null)) }
-    var backgroundBlur by remember { mutableFloatStateOf(ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE).getFloat("background_blur", 0f)) }
-    var backgroundOverlay by remember { mutableFloatStateOf(ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE).getFloat("background_overlay", 0.48f)) }
-    var backgroundBrightness by remember { mutableFloatStateOf(readBackgroundBrightness(ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE))) }
+    var backgroundPhoto by remember { mutableStateOf(generalPrefs.getString("background_photo", null)) }
+    var backgroundBlur by remember { mutableFloatStateOf(generalPrefs.getFloat("background_blur", 0f)) }
+    var backgroundOverlay by remember { mutableFloatStateOf(generalPrefs.getFloat("background_overlay", 0.48f)) }
+    var backgroundBrightness by remember { mutableFloatStateOf(readBackgroundBrightness(generalPrefs)) }
     fun saveBackgroundTuning() {
         ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE).edit().putFloat("background_blur", backgroundBlur).putFloat("background_overlay", backgroundOverlay).putFloat("background_brightness_percent", backgroundBrightness).apply()
         backgroundBlurState.value = backgroundBlur
