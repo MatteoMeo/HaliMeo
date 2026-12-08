@@ -286,7 +286,6 @@ class MainActivity:ComponentActivity() {
         // Enable it before Compose attaches any hazeBlur nodes; older Android
         // versions automatically retain the source-backed fallback.
         HazeFeatureFlags.isPlatformBackdropEnabled = true
-        ApiClient.initialize(applicationContext)
         // Reclaim only APKs from updater releases already installed; do not wipe
         // the app cache on every launch or disturb a pending newer download.
         cleanupInstalledUpdateApks(applicationContext)

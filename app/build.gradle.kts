@@ -15,7 +15,9 @@ val alphaVersionName = providers.gradleProperty("HALIMEO_VERSION_NAME")
 
 android {
     namespace = "it.halimeo.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId = "it.halimeo.app"
         minSdk = 26
@@ -28,6 +30,7 @@ android {
         buildConfigField("String", "FACEBOOK_APP_ID", "\"2135436027084791\"")
         manifestPlaceholders["facebookAppId"] = "fb2135436027084791"
         manifestPlaceholders["facebookClientToken"] = "075f78dc18a614e2fa460b99e8796151"
+        manifestPlaceholders["allowCleartextTraffic"] = "false"
         buildConfigField("int", "APP_VERSION_CODE", alphaVersionCode.toString())
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -36,8 +39,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildTypes {
-        debug { applicationIdSuffix = ".debug" }
+        debug {
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["allowCleartextTraffic"] = "true"
+        }
         release {
+            manifestPlaceholders["allowCleartextTraffic"] = "false"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -62,14 +69,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
-    // Material 3 Expressive APIs are available in the 1.5 beta line.
+    // Material 3 Expressive APIs are available in the stable 1.5 line.
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material3:material3-adaptive-navigation-suite")
-    // Adaptive layouts for phones, tablets, foldables and resizable windows.
-    implementation("androidx.compose.material3.adaptive:adaptive:1.4.0-alpha03")
-    implementation("androidx.compose.material3.adaptive:adaptive-layout:1.4.0-alpha03")
-    implementation("androidx.compose.material3.adaptive:adaptive-navigation:1.4.0-alpha03")
-    implementation("androidx.window:window:1.5.1")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
@@ -92,7 +93,6 @@ dependencies {
     // Image pipeline: async Compose loading, memory/disk cache and decoding.
     implementation("io.coil-kt.coil3:coil-compose:3.6.3")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
-    // Paginated feed primitives for large shared diaries.
     // Runtime tracing is debug-only: it enables Perfetto Compose recomposition traces without shipping tracing overhead.
     debugImplementation("androidx.compose.runtime:runtime-tracing")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")

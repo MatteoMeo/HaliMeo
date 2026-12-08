@@ -5,7 +5,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
-@Entity(tableName = "diary_entries")
+@Entity(
+    tableName = "diary_entries",
+    indices = [
+        Index(value = ["deletedAt", "memoryDate", "updatedAt"]),
+        Index(value = ["syncState", "updatedAt"]),
+        Index(value = ["photoSyncState", "photoUpdatedAt"])
+    ]
+)
 data class DiaryEntry(
     @PrimaryKey val id: String,
     val title: String,
@@ -40,7 +47,15 @@ data class DiaryEntryDto(
 fun DiaryEntry.toDto() = DiaryEntryDto(id,title,body,category,memoryDate,createdAt,updatedAt,deletedAt,photoUpdatedAt,photoDeletedAt,ownerId)
 fun DiaryEntryDto.toEntity() = DiaryEntry(id,title,body,category,memoryDate,createdAt,updatedAt,deletedAt,"SYNCED",null,photoUpdatedAt,photoDeletedAt,"PENDING",ownerId=ownerId)
 
-@Entity(tableName = "pending_social_actions", indices = [Index(value = ["entryId"]), Index(value = ["createdAt"])])
+@Entity(
+    tableName = "pending_social_actions",
+    indices = [
+        Index(value = ["entryId"]),
+        Index(value = ["createdAt"]),
+        Index(value = ["accountId", "createdAt"]),
+        Index(value = ["entryId", "accountId", "type", "createdAt"])
+    ]
+)
 data class PendingSocialAction(
     @PrimaryKey val id: String,
     val entryId: String,
@@ -85,7 +100,7 @@ interface DiaryDao {
     suspend fun allForBackup(): List<DiaryEntry>
 }
 
-@Database(entities=[DiaryEntry::class, PendingSocialAction::class], version=7, exportSchema=true)
+@Database(entities=[DiaryEntry::class, PendingSocialAction::class], version=8, exportSchema=true)
 abstract class HaliMeoDatabase : RoomDatabase() {
     abstract fun diaryDao(): DiaryDao
     companion object {
@@ -123,10 +138,19 @@ abstract class HaliMeoDatabase : RoomDatabase() {
                 database.execSQL("ALTER TABLE pending_social_actions ADD COLUMN accountId TEXT NOT NULL DEFAULT ''")
             }
         }
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_diary_entries_deletedAt_memoryDate_updatedAt ON diary_entries(deletedAt, memoryDate, updatedAt)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_diary_entries_syncState_updatedAt ON diary_entries(syncState, updatedAt)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_diary_entries_photoSyncState_photoUpdatedAt ON diary_entries(photoSyncState, photoUpdatedAt)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_pending_social_actions_accountId_createdAt ON pending_social_actions(accountId, createdAt)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_pending_social_actions_entryId_accountId_type_createdAt ON pending_social_actions(entryId, accountId, type, createdAt)")
+            }
+        }
         @Volatile private var instance: HaliMeoDatabase? = null
         fun get(context: android.content.Context) = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, HaliMeoDatabase::class.java, "halimeo.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .build().also { instance=it }
         }
     }
