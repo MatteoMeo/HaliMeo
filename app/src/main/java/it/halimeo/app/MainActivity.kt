@@ -144,16 +144,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-private val Ink = Color.Black
-private val Panel = Color(0xFF0D1420)
 private val Mint = Color(0xFF3E91FF)
-private val Muted = Color(0xFFB8C4D6)
-private val Elevated = Color(0xFF111827)
-// Balanced One UI-inspired glass surfaces: translucent charcoal with a cool edge highlight.
-private val FrostedSurface = Color(0xB80D1420)
-private val FrostedSurfaceStrong = Color(0xD90D1420)
 private val OneUiMotionEasing = CubicBezierEasing(0.22f, 0.25f, 0f, 1f)
-@Composable private fun frostedGlassBrush(): Brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.065f), Color.Transparent, MaterialTheme.colorScheme.primary.copy(alpha = 0.075f)))
 @Composable private fun isHaliMeoDark(): Boolean = when (appThemeModeState.value) { "light" -> false; "system" -> isSystemInDarkTheme(); else -> true }
 @Composable
 private fun haliMeoVisualTokens(): HaliMeoVisualTokens {
@@ -205,7 +197,6 @@ private val reduceAnimationsState = mutableStateOf(false)
 private val reduceStaticEffectsState = mutableStateOf(false)
 private val appThemeModeState = mutableStateOf("dark")
 
-private val TextPrimary = Color(0xFFF5F7FA)
 
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
