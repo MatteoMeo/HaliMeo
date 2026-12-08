@@ -147,4 +147,3 @@ class MainActivity:ComponentActivity() {
         super.onDestroy()
     }
 }
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
