@@ -197,29 +197,6 @@ internal fun DiaryScreen(
             }
         }.minByOrNull { it.third }
     }
-    var headerCollapsed by remember { mutableStateOf(false) }
-    // Collapse only after the list has actually moved; expand only when returning
-    // close to the top. This hysteresis prevents tiny finger movements from toggling
-    // the large header repeatedly and keeps layout/visibility animations off the hot path.
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    LaunchedEffect(listState, density) {
-        snapshotFlow {
-            listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
-        }.collect { (firstIndex, firstOffset) ->
-            val offsetDp = with(density) { firstOffset.toDp().value }
-            val shouldCollapse = firstIndex > 0 || offsetDp > 52f
-            val shouldExpand = firstIndex == 0 && offsetDp < 10f
-            if (shouldCollapse && !headerCollapsed) headerCollapsed = true
-            else if (shouldExpand && headerCollapsed) headerCollapsed = false
-        }
-    }
-    // Scale the title in the draw phase rather than animating fontSize, which
-    // repeatedly measures the header while the diary is scrolling.
-    val headerTitleScale by animateFloatAsState(
-        targetValue = if (headerCollapsed) 0.76f else 1f,
-        animationSpec = if (reduceAnimations) tween(0) else tween(90, easing = motionEasing),
-        label = "diaryHeaderTitleScale"
-    )
     val filtered = remember(entries, query, selectedDate) {
         entries.asSequence().filter { entry ->
             (entry.title.contains(query, true) || entry.body.contains(query, true)) &&
@@ -266,37 +243,11 @@ internal fun DiaryScreen(
             .background(Color.Transparent)
             .padding(horizontal = 16.dp)
     ) {
-        Spacer(Modifier.height(if (headerCollapsed) 2.dp else 8.dp))
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    "Il vostro diario",
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = headerTitleScale
-                        scaleY = headerTitleScale
-                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-                    },
-                    style = MaterialTheme.typography.headlineMedium.copy(fontSize = 33.sp, letterSpacing = (-0.9).sp),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    "I momenti che volete tenere vicini.",
-                    modifier = Modifier.height(if (headerCollapsed) 0.dp else 22.dp).graphicsLayer {
-                        alpha = if (headerCollapsed) 0f else 1f
-                        translationY = if (headerCollapsed) -4.dp.toPx() else 0f
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip
-                )
-            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     modifier = Modifier.size(36.dp)

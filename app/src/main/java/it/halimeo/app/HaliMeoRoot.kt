@@ -226,7 +226,7 @@ import kotlin.math.roundToInt
                         else -> "Impostazioni"
                     },
                     modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleLarge.copy(
                         letterSpacing = (-0.55).sp,
                         fontWeight = FontWeight.Bold

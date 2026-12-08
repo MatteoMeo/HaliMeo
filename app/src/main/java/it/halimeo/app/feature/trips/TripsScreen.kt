@@ -57,34 +57,10 @@ internal fun TripsScreen(
         }
     }
     val tripsScrollState = rememberScrollState()
-    val tripsHeaderCollapsed by remember { derivedStateOf { tripsScrollState.value > 48 } }
-    val tripsTitleScale by animateFloatAsState(
-        targetValue = if (tripsHeaderCollapsed) 0.76f else 1f,
-        animationSpec = if (reduceAnimations) tween(0) else tween(90, easing = motionEasing),
-        label = "tripsTitleScale"
-    )
     Column(
-        Modifier.fillMaxSize().background(Color.Transparent).hazeSource(tripsHaze).verticalScroll(tripsScrollState).padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 112.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        Modifier.fillMaxSize().background(Color.Transparent).hazeSource(tripsHaze).verticalScroll(tripsScrollState).padding(start = 16.dp, top = 18.dp, end = 16.dp, bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Text(
-            "I vostri viaggi",
-            modifier = Modifier.graphicsLayer {
-                scaleX = tripsTitleScale
-                scaleY = tripsTitleScale
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-            },
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.headlineMedium.copy(fontSize = 33.sp, letterSpacing = (-0.9).sp),
-            fontWeight = FontWeight.Bold,
-            maxLines = 1
-        )
-        Text(
-            "Apri un viaggio per entrare nella sua pagina dedicata.",
-            modifier = Modifier.height(if (tripsHeaderCollapsed) 0.dp else 24.dp).graphicsLayer { alpha = if (tripsHeaderCollapsed) 0f else 1f },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium
-        )
         val tripInteraction = remember { MutableInteractionSource() }
         Surface(
             modifier = Modifier.fillMaxWidth()
@@ -97,8 +73,8 @@ internal fun TripsScreen(
             border = androidx.compose.foundation.BorderStroke(1.dp, glassEdgeColor),
             tonalElevation = 0.dp
         ) {
-            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(76.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), MaterialTheme.colorScheme.primary.copy(alpha = 0.20f), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.76f)))), contentAlignment = Alignment.Center) {
+            Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.size(84.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), MaterialTheme.colorScheme.primary.copy(alpha = 0.20f), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.76f)))), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.LocationCity, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(36.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
