@@ -8,6 +8,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.RenderProcessGoneDetail
+import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,8 +38,10 @@ internal fun MissionScreen() {
     var pageReady by remember { mutableStateOf(false) }
     var pageError by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    var webViewGeneration by remember { mutableIntStateOf(0) }
 
     Box(Modifier.fillMaxSize().background(pageBackground)) {
+        key(webViewGeneration) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
@@ -87,6 +91,18 @@ internal fun MissionScreen() {
                             }
                         }
 
+                        override fun onRenderProcessGone(
+                            view: WebView,
+                            detail: RenderProcessGoneDetail
+                        ): Boolean {
+                            pageReady = true
+                            pageError = true
+                            if (webViewRef === view) webViewRef = null
+                            (view.parent as? ViewGroup)?.removeView(view)
+                            view.destroy()
+                            return true
+                        }
+
                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                             if (request.isForMainFrame) {
                                 pageError = true
@@ -113,6 +129,7 @@ internal fun MissionScreen() {
                 if (view.url.isNullOrBlank()) view.loadUrl(MONACO_TRIP_URL)
             }
         )
+        }
 
         if (!pageReady || pageError) {
             Box(
@@ -128,7 +145,15 @@ internal fun MissionScreen() {
                         Icon(Icons.Default.CloudOff, contentDescription = null, tint = Color(0xFFB7A0FF), modifier = Modifier.size(34.dp))
                         Text("Impossibile caricare il viaggio", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("Controlla il contenuto e riprova.", color = Color.White.copy(alpha = 0.70f), style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { pageReady = false; pageError = false; webViewRef?.reload() }, shape = RoundedCornerShape(50)) {
+                        Button(
+                            onClick = {
+                                pageReady = false
+                                pageError = false
+                                val currentWebView = webViewRef
+                                if (currentWebView != null) currentWebView.reload() else webViewGeneration++
+                            },
+                            shape = RoundedCornerShape(50)
+                        ) {
                             Icon(Icons.Default.Refresh, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text("Riprova")

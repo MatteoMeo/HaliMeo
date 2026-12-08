@@ -20,6 +20,7 @@ import android.content.ClipboardManager
 import android.webkit.*
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.core.content.ContextCompat
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1204,7 +1205,7 @@ internal fun SettingsScreen(
                                     verticalArrangement = Arrangement.spacedBy(7.dp)
                                 ) {
                                     val iconPreview = remember(iconRes, ctx) {
-                                        val drawable = requireNotNull(ctx.getDrawable(iconRes)) {
+                                        val drawable = requireNotNull(ContextCompat.getDrawable(ctx, iconRes)) {
                                             "Risorsa anteprima icona non disponibile"
                                         }
                                         android.graphics.Bitmap.createBitmap(
