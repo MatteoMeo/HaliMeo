@@ -1,5 +1,7 @@
 package it.halimeo.app
 
+import it.halimeo.app.ui.components.SettingsCategoryIcon
+
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.ClipData
@@ -1423,19 +1425,6 @@ private fun FloatingNavItem(
     }
 }
 
-@Composable
-private fun SettingsCategoryIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color) {
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.22f), tint.copy(alpha = 0.10f))))
-            .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(14.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
