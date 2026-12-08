@@ -9,7 +9,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
@@ -36,9 +35,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
     }
 
     private fun startDownload(context: Context, intent: Intent) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) return
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
 
         val versionCode = intent.getLongExtra(EXTRA_VERSION_CODE, -1L)
         val versionName = intent.getStringExtra(EXTRA_VERSION_NAME).orEmpty()
@@ -139,9 +136,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
             android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
         )
         ensureChannel(context)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         NotificationManagerCompat.from(context).notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL_ID)
@@ -157,9 +152,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
     }
 
     private fun createInstallIntent(context: Context, apk: File): Intent {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            !context.packageManager.canRequestPackageInstalls()
-        ) {
+        if (!context.packageManager.canRequestPackageInstalls()) {
             return Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:${context.packageName}")
@@ -200,9 +193,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
     }
 
     private fun postMessage(context: Context, title: String, message: String) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) return
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         ensureChannel(context)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val pending = launch?.let {
@@ -226,12 +217,10 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
     }
 
     private fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Aggiornamenti HaliMeo", NotificationManager.IMPORTANCE_DEFAULT)
-                    .apply { description = "Notifiche per scaricare e installare gli aggiornamenti di HaliMeo" }
-            )
-        }
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, "Aggiornamenti HaliMeo", NotificationManager.IMPORTANCE_DEFAULT)
+                .apply { description = "Notifiche per scaricare e installare gli aggiornamenti di HaliMeo" }
+        )
     }
 
     companion object {
