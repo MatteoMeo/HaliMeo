@@ -61,9 +61,11 @@ it.halimeo.app/
 ## Stato della migrazione
 
 - Già separati: `HaliMeoMotion.kt`, `HaliMeoTypography.kt`, `HaliMeoVisualTokens.kt`, `ScaledImageDecoder.kt`.
-- Prima estrazione UI: tile icona delle categorie Impostazioni in `ui/components/SettingsCategoryIcon.kt`.
-- `MainActivity.kt` è ancora il contenitore legacy di schermate e orchestrazione: va ridotto per blocchi, non riscritto in un unico passaggio.
-- Prossimi blocchi: primitive per schede; sfondo ambientale; feature Settings/Theme Center; feature Diary; navigazione e orchestrazione.
+- Componenti estratti: `ui/components/SettingsCategoryIcon.kt`.
+- Sfondi estratti: `ui/backgrounds/HaliMeoAmbientBackdrop.kt`, incluse le palette atmosferiche e la transizione dei preset. Lo stato di tema, immagine, blur e intensità arriva ora tramite parametri espliciti.
+- `ScaledImageDecoder.kt` resta separato e viene riutilizzato dallo sfondo senza duplicare la cache.
+- `MainActivity.kt` resta il contenitore legacy di schermate e orchestrazione (circa 5.8k righe): la migrazione delle feature Settings/Theme Center, Diary, Auth e Trips è ancora da completare.
+- Prossimi blocchi: primitive per schede; Settings/Theme Center; Diary; Auth/Inviti; Trips; navigazione e orchestrazione.
 
 ## Criterio di completamento
 
