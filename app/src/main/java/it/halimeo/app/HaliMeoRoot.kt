@@ -219,7 +219,7 @@ import kotlin.math.roundToInt
             ) {
                 Text(
                     when {
-                        currentRoute.startsWith("memory/") -> "Ricordo"
+                        currentRoute?.startsWith("memory/") == true -> "Ricordo"
                         currentRoute == "tripMonaco" -> "Missione Monaco"
                         pagerState.currentPage == 0 -> "Diario"
                         pagerState.currentPage == 1 -> "Viaggi"
