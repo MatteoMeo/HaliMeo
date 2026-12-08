@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -55,7 +56,7 @@ internal fun haliMeoAtmosphere(key: String): HaliMeoAtmosphere? = when (key) {
 }
 
 @Composable
-internal fun haliMeoAnimatedAtmosphere(key: String): HaliMeoAtmosphere? {
+internal fun haliMeoAnimatedAtmosphere(key: String, reduceAnimations: Boolean = false): HaliMeoAtmosphere? {
     // Immutable preset lookup is memoized per key to avoid recreating palette objects.
     val target = remember(key) { haliMeoAtmosphere(key) } ?: return null
     // Animate only the short transition between presets. Previously each
@@ -125,7 +126,7 @@ internal fun HaliMeoAmbientBackdrop(
             )
             val useDarkOverlay = brightness <= 50f
             val overlayColor = if (useDarkOverlay) Color.Black else Color.White
-            val effectiveOverlay = if (isHaliMeoDark()) maxOf(overlayStrength, 0.68f) else maxOf(overlayStrength, 0.58f)
+            val effectiveOverlay = if (dark) maxOf(overlayStrength, 0.68f) else maxOf(overlayStrength, 0.58f)
             Box(Modifier.fillMaxSize().background(overlayColor.copy(alpha = effectiveOverlay)))
         } else if (haliMeoAtmosphere(backgroundChoice) != null) {
             val atmosphere = haliMeoAnimatedAtmosphere(backgroundChoice, reduceAnimations)!!
