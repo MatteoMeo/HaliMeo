@@ -30,7 +30,6 @@ import android.content.Intent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.net.Uri
-import android.media.ExifInterface
 import android.os.Bundle
 import android.os.Build
 import android.webkit.*
@@ -143,27 +142,6 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
-
-private suspend fun decodeMemoryPhoto(context: android.content.Context, uri: String, maxDimension: Int): android.graphics.Bitmap? {
-    val decoded = decodeScaledBitmap(context, uri, maxDimension) ?: return null
-    val orientation = runCatching {
-        context.contentResolver.openInputStream(Uri.parse(uri))?.use { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
-    }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
-    val matrix = android.graphics.Matrix().apply {
-        when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> postRotate(90f)
-            ExifInterface.ORIENTATION_ROTATE_180 -> postRotate(180f)
-            ExifInterface.ORIENTATION_ROTATE_270 -> postRotate(270f)
-            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> postScale(-1f, 1f)
-            ExifInterface.ORIENTATION_FLIP_VERTICAL -> postScale(1f, -1f)
-            ExifInterface.ORIENTATION_TRANSPOSE -> { postRotate(90f); postScale(-1f, 1f) }
-            ExifInterface.ORIENTATION_TRANSVERSE -> { postRotate(270f); postScale(-1f, 1f) }
-        }
-    }
-    if (matrix.isIdentity) return decoded
-    return runCatching { android.graphics.Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true) }
-        .getOrDefault(decoded) // decodeScaledBitmap returns a cache-owned bitmap; never recycle it here.
-}
 
 private suspend fun decodeDiaryPhoto(
     context: android.content.Context,
