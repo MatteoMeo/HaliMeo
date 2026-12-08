@@ -92,7 +92,6 @@ dependencies {
     // AndroidX EXIF parser avoids the platform decoder legacy issues.
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("androidx.metrics:metrics-performance:1.0.0")
-    // Image pipeline: async Compose loading, memory/disk cache and decoding.
     // Runtime tracing is debug-only: it enables Perfetto Compose recomposition traces without shipping tracing overhead.
     debugImplementation("androidx.compose.runtime:runtime-tracing")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
