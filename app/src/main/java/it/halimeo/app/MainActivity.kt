@@ -1654,7 +1654,24 @@ private fun SettingsScreen(
         animationSpec = if (reduceAnimationsState.value) tween(0) else tween(90, easing = OneUiMotionEasing),
         label = "settingsTitleScale"
     )
-    Column(Modifier.fillMaxSize().background(Color.Transparent).hazeSource(settingsHaze)) {
+    Box(Modifier.fillMaxSize()) {
+        val settingsBackdropAtmosphere = remember(customBackgroundColorState.value) {
+            haliMeoAtmosphere(customBackgroundColorState.value)
+        }
+        Box(
+            Modifier.matchParentSize()
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            settingsBackdropAtmosphere?.top ?: Color(0xFF101A2B),
+                            (settingsBackdropAtmosphere?.primary ?: MaterialTheme.colorScheme.primary).copy(alpha = 0.24f),
+                            settingsBackdropAtmosphere?.bottom ?: Color(0xFF080D17)
+                        )
+                    )
+                )
+                .prismalGlassLayer(settingsPrismalBackdrop)
+        )
+        Column(Modifier.fillMaxSize().background(Color.Transparent).hazeSource(settingsHaze)) {
         // A dedicated route header replaces accordion toggles with clear page navigation.
         Row(
             Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 20.dp, bottom = 8.dp),
@@ -1777,7 +1794,7 @@ private fun SettingsScreen(
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF303B50).copy(alpha = 0.58f), Color(0xFF252F42).copy(alpha = 0.72f), Color(0xFF1D2739).copy(alpha = 0.82f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF303B50).copy(alpha = 0.20f), Color(0xFF252F42).copy(alpha = 0.29f), Color(0xFF1D2739).copy(alpha = 0.40f))))
                 .clickable(interactionSource = profileCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "profile" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -2094,7 +2111,7 @@ private fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
                 .clickable(interactionSource = invitesCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "invites" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -2231,7 +2248,7 @@ private fun SettingsScreen(
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 
                 .clickable(interactionSource = appearanceCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appearance" },
@@ -2727,7 +2744,7 @@ private fun SettingsScreen(
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
                 .clickable(interactionSource = dateCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "date" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -2799,7 +2816,7 @@ private fun SettingsScreen(
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
                 .clickable(interactionSource = syncCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "sync" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -2898,7 +2915,7 @@ private fun SettingsScreen(
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
                 .clickable(interactionSource = appInfoInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appInfo" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -2963,7 +2980,7 @@ private fun SettingsScreen(
             else Modifier)
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
                 .clickable { if (developerUnlocked) selectedSettingsPage = "developer" else { showDeveloperPinDialog = true; developerPin = ""; developerPinError = false } }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -3144,7 +3161,7 @@ private fun InviteActivationScreen(
                 ) { Text("Esci da questo account") }
             }
         }
-    }
+    }    }
 }
 
 @Composable
