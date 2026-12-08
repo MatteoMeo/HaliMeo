@@ -2459,52 +2459,17 @@ private fun SettingsScreen(
                     primaryText = primaryText,
                     secondaryText = secondaryText
                 )
-                Button(
-                    onClick = {
-                        activity.lifecycleScope.launch {
-                            runCatching { repo.syncNow() }
-                                .onSuccess {
-                                    val now = System.currentTimeMillis()
-                                    ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE).edit().putLong("last_sync_at", now).apply()
-                                    lastSyncAtState.value = now
-                                    Toast.makeText(ctx, "Sincronizzazione completata", Toast.LENGTH_SHORT).show()
-                                }
-                                .onFailure { Toast.makeText(ctx, "Server non raggiungibile: dati conservati sul dispositivo", Toast.LENGTH_LONG).show() }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Sincronizza ora") }
-
-                OutlinedButton(
-                    onClick = {
-                        activity.lifecycleScope.launch {
-                            runCatching {
-                                val rows = repo.allForBackup().filter { it.deletedAt == null }
-                                fun csv(value: String) = "\"" + value.replace("\"", "\"\"") + "\""
-                                val export = buildString {
-                                    appendLine("Titolo,Data,Categoria,Ricordo")
-                                    rows.forEach { row ->
-                                        appendLine(listOf(row.title, row.memoryDate, row.category, row.body).joinToString(",") { csv(it) })
-                                    }
-                                }
-                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/csv"
-                                    putExtra(Intent.EXTRA_SUBJECT, "Backup ricordi HaliMeo")
-                                    putExtra(Intent.EXTRA_TEXT, export)
-                                }
-                                ctx.startActivity(Intent.createChooser(sendIntent, "Esporta i tuoi ricordi"))
-                            }.onFailure {
-                                Toast.makeText(ctx, "Non sono riuscito a preparare il backup", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.FileDownload, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Esporta backup dei ricordi", color = accentText)
-                }
+                SettingsSyncActions(
+                    repo = repo,
+                    activity = activity,
+                    context = ctx,
+                    accentText = accentText,
+                    onSyncSuccess = { syncedAt ->
+                        ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
+                            .edit().putLong("last_sync_at", syncedAt).apply()
+                        lastSyncAtState.value = syncedAt
                     }
+                )
                 }
             }
         }
