@@ -297,9 +297,25 @@ internal fun SettingsScreen(
             onUpdaterFocused()
         }
     }
+    fun appInfoGlass(shape: RoundedCornerShape, radius: androidx.compose.ui.unit.Dp, elevation: androidx.compose.ui.unit.Dp): Modifier =
+        Modifier.fillMaxWidth()
+            .shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.22f))
+            .clip(shape)
+            .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
+            .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
+            .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), shape)
+            .drawPrismalGlass(
+                backdrop = settingsPrismalBackdrop,
+                shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(radius) },
+                effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
+                onDrawSurface = {
+                    drawRect(Brush.verticalGradient(listOf(Color(0xFF9AA8C5).copy(alpha = 0.018f), settingsAccent.copy(alpha = 0.045f), Color(0xFF1D2A40).copy(alpha = 0.40f))))
+                }
+            )
+
     Box(Modifier.fillMaxSize()) {
         if (selectedSettingsPage == "appInfo") {
-            Column(Modifier.fillMaxSize().background(Color.Transparent)) {
+            Column(Modifier.fillMaxSize().background(Color.Transparent).hazeSource(settingsHaze).prismalGlassLayer(settingsPrismalBackdrop)) {
                 SettingsRouteHeader(
                     selectedPage = "appInfo",
                     onBack = { selectedSettingsPage = null }
@@ -312,7 +328,10 @@ internal fun SettingsScreen(
                 ) {
                     AppInfoDetails(
                         activity = activity,
-                        updateCenterRequester = updateCenterRequester
+                        updateCenterRequester = updateCenterRequester,
+                        heroGlassModifier = appInfoGlass(RoundedCornerShape(36.dp), 36.dp, 20.dp),
+                        detailsGlassModifier = appInfoGlass(RoundedCornerShape(28.dp), 28.dp, 16.dp),
+                        updaterGlassModifier = appInfoGlass(RoundedCornerShape(28.dp), 28.dp, 16.dp)
                     )
                 }
             }

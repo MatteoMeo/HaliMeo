@@ -38,7 +38,10 @@ import it.halimeo.app.UpdateCenterCard
 @Composable
 internal fun AppInfoDetails(
     activity: ComponentActivity,
-    updateCenterRequester: BringIntoViewRequester
+    updateCenterRequester: BringIntoViewRequester,
+    heroGlassModifier: Modifier,
+    detailsGlassModifier: Modifier,
+    updaterGlassModifier: Modifier
 ) {
     val accent = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
@@ -48,22 +51,13 @@ internal fun AppInfoDetails(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = heroGlassModifier,
             shape = RoundedCornerShape(26.dp),
             colors = CardDefaults.cardColors(containerColor = Color.Transparent)
         ) {
             Column(
                 Modifier.fillMaxWidth()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                accent.copy(alpha = 0.18f),
-                                MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.88f),
-                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f)
-                            )
-                        )
-                    )
-                    .border(1.dp, accent.copy(alpha = 0.20f), RoundedCornerShape(26.dp))
+                    
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
@@ -102,9 +96,9 @@ internal fun AppInfoDetails(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = detailsGlassModifier,
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.72f))
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent)
         ) {
             Column(
                 Modifier.fillMaxWidth().padding(16.dp),
@@ -133,7 +127,7 @@ internal fun AppInfoDetails(
             Text("Release e installazione", color = secondary, style = MaterialTheme.typography.labelSmall)
         }
         androidx.compose.foundation.layout.Box(
-            Modifier.fillMaxWidth().bringIntoViewRequester(updateCenterRequester)
+            updaterGlassModifier.bringIntoViewRequester(updateCenterRequester)
         ) {
             UpdateCenterCard(activity)
         }
