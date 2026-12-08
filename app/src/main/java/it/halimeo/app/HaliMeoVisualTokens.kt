@@ -59,3 +59,31 @@ internal data class HaliMeoVisualTokens(
         }
     }
 }
+/** Resolves a named backdrop accent without coupling the theme to its UI state. */
+internal fun backgroundAccentFor(name: String, fallback: Color): Color = when (name) {
+    "blue" -> Color(0xFF3E91FF)
+    "lavender" -> Color(0xFF8878FF)
+    "mint" -> Color(0xFF2F9DAB)
+    "rose" -> Color(0xFFD66A9B)
+    "amber" -> Color(0xFFFFB547)
+    "coral" -> Color(0xFFFF786B)
+    "red" -> Color(0xFFFF525F)
+    "orange" -> Color(0xFFFF8A35)
+    "yellow" -> Color(0xFFE3C84B)
+    "green" -> Color(0xFF58C98D)
+    "teal" -> Color(0xFF31C7B3)
+    "cyan" -> Color(0xFF45C8E8)
+    "indigo" -> Color(0xFF6575F5)
+    "violet" -> Color(0xFFB17CFF)
+    "magenta" -> Color(0xFFE56CCB)
+    "plum" -> Color(0xFF9B59B6)
+    "turquoise" -> Color(0xFF20B8AA)
+    "lime" -> Color(0xFF9ACD32)
+    "gold" -> Color(0xFFD4A017)
+    "navy" -> Color(0xFF315A9B)
+    "sky" -> Color(0xFF62B6E8)
+    "peach" -> Color(0xFFFFB38A)
+    "fuchsia" -> Color(0xFFE84393)
+    "slate" -> Color(0xFF78909C)
+    else -> fallback
+}
