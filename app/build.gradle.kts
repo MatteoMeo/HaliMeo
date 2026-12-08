@@ -20,7 +20,7 @@ android {
     }
     defaultConfig {
         applicationId = "it.halimeo.app"
-        minSdk = 26
+        minSdk = 33
         targetSdk = 37
         versionCode = alphaVersionCode
         versionName = alphaVersionName
