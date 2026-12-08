@@ -56,16 +56,7 @@ internal fun SettingsSyncActions(
         onClick = {
             activity.lifecycleScope.launch {
                 runCatching {
-                    val rows = repo.allForBackup().filter { it.deletedAt == null }
-                    val export = buildString {
-                        appendLine("Titolo,Data,Categoria,Ricordo")
-                        rows.forEach { row ->
-                            appendLine(
-                                listOf(row.title, row.memoryDate, row.category, row.body)
-                                    .joinToString(",") { csv(it) }
-                            )
-                        }
-                    }
+                    val export = buildDiaryBackupCsv(repo.allForBackup())
                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/csv"
                         putExtra(Intent.EXTRA_SUBJECT, "Backup ricordi HaliMeo")
@@ -85,4 +76,3 @@ internal fun SettingsSyncActions(
     }
 }
 
-private fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
