@@ -15,9 +15,8 @@ class HaliMeoBaselineProfile {
     fun startup() = baselineProfileRule.collect(
         packageName = "it.halimeo.app",
         profileBlock = {
-            uiAutomator {
-                startApp("it.halimeo.app")
-            }
+            pressHome()
+            startActivityAndWait()
         }
     )
 }

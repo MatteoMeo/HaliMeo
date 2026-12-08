@@ -60,9 +60,9 @@ kotlin {
 
 dependencies {
     // Haze: blur of the content behind floating glass surfaces, following Morphe’s pattern.
-    implementation("dev.chrisbanes.haze:haze:2.1.0")
-    implementation("dev.chrisbanes.haze:haze-blur:2.1.0")
-    implementation("dev.chrisbanes.haze:haze-glass:2.1.0")
+    implementation("dev.chrisbanes.haze:haze:2.2.0")
+    implementation("dev.chrisbanes.haze:haze-blur:2.2.0")
+    implementation("dev.chrisbanes.haze:haze-glass:2.2.0")
     // PrismalAGSL: AGSL liquid-glass prototype for the authentication surfaces.
     implementation("com.github.styropyr0:PrismalAGSL:v1.0.7")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
@@ -99,4 +99,10 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
     testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
+}
+
+baselineProfile {
+    mergeIntoMain = true
+    saveInSrc = true
+    automaticGenerationDuringBuild = false
 }

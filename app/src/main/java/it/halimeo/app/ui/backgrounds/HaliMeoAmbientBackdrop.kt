@@ -93,36 +93,79 @@ internal fun HaliMeoAmbientBackdrop(
     val driftX = 0f
     val driftY = 0f
     val accent = palette.primary
-    val customBase = if (dark) Color(
-        red = (accent.red * 0.12f).coerceAtMost(0.12f),
-        green = (accent.green * 0.12f).coerceAtMost(0.12f),
-        blue = (accent.blue * 0.12f).coerceAtMost(0.12f), alpha = 1f
-    ) else Color(
-        red = (0.965f - accent.red * 0.035f).coerceIn(0.91f, 0.98f),
-        green = (0.955f - accent.green * 0.025f).coerceIn(0.91f, 0.98f),
-        blue = (0.985f - accent.blue * 0.015f).coerceIn(0.93f, 0.99f), alpha = 1f
-    )
+    val customBase = remember(accent, dark) {
+        if (dark) Color(
+            red = (accent.red * 0.12f).coerceAtMost(0.12f),
+            green = (accent.green * 0.12f).coerceAtMost(0.12f),
+            blue = (accent.blue * 0.12f).coerceAtMost(0.12f), alpha = 1f
+        ) else Color(
+            red = (0.965f - accent.red * 0.035f).coerceIn(0.91f, 0.98f),
+            green = (0.955f - accent.green * 0.025f).coerceIn(0.91f, 0.98f),
+            blue = (0.985f - accent.blue * 0.015f).coerceIn(0.93f, 0.99f), alpha = 1f
+        )
+    }
     val backgroundBitmap by produceState<android.graphics.Bitmap?>(initialValue = null, backgroundUri, context) {
         value = backgroundUri?.let { decodeScaledBitmap(context, it, maxDimension = 1600) }
     }
     val bitmap = backgroundBitmap
+    val backgroundImage = remember(bitmap) { bitmap?.asImageBitmap() }
+    val glow = ambientIntensity.coerceIn(0f, 1f)
+    val ambientShape = remember { RoundedCornerShape(50) }
+    val topGlowBrush = remember(palette.primary, palette.secondary, glow) {
+        Brush.radialGradient(
+            0.0f to palette.primary.copy(alpha = 0.40f * glow),
+            0.38f to palette.secondary.copy(alpha = 0.22f * glow),
+            0.72f to palette.primary.copy(alpha = 0.07f * glow),
+            1.0f to Color.Transparent
+        )
+    }
+    val sideGlowBrush = remember(palette.tertiary, palette.primary, glow) {
+        Brush.radialGradient(
+            0.0f to palette.tertiary.copy(alpha = 0.27f * glow),
+            0.46f to palette.primary.copy(alpha = 0.14f * glow),
+            0.78f to palette.tertiary.copy(alpha = 0.045f * glow),
+            1.0f to Color.Transparent
+        )
+    }
+    val bottomGlowBrush = remember(palette.secondary, palette.primary, glow) {
+        Brush.radialGradient(
+            0.0f to palette.secondary.copy(alpha = 0.30f * glow),
+            0.42f to palette.primary.copy(alpha = 0.16f * glow),
+            0.78f to palette.secondary.copy(alpha = 0.045f * glow),
+            1.0f to Color.Transparent
+        )
+    }
+    val sweepGlowBrush = remember(palette.secondary, palette.primary, palette.tertiary, glow) {
+        Brush.horizontalGradient(
+            0f to Color.Transparent,
+            0.22f to palette.secondary.copy(alpha = 0.035f * glow),
+            0.48f to palette.primary.copy(alpha = 0.095f * glow),
+            0.72f to palette.tertiary.copy(alpha = 0.055f * glow),
+            1f to Color.Transparent
+        )
+    }
     Box(modifier = modifier.clipToBounds().background(customBase)) {
-        if (bitmap != null && backgroundChoice == "photo") {
+        if (backgroundImage != null && backgroundChoice == "photo") {
             val brightness = brightnessAdjustment.coerceIn(0f, 100f)
             val brightnessScale = if (brightness <= 50f) brightness / 50f else (100f - brightness) / 50f
             val brightnessOffset = if (brightness <= 50f) 0f else ((brightness - 50f) / 50f) * 250f
-            val brightnessMatrix = ColorMatrix(floatArrayOf(
-                brightnessScale, 0f, 0f, 0f, brightnessOffset,
-                0f, brightnessScale, 0f, 0f, brightnessOffset,
-                0f, 0f, brightnessScale, 0f, brightnessOffset,
-                0f, 0f, 0f, 1f, 0f
-            ))
+            val brightnessMatrix = remember(brightnessScale, brightnessOffset) {
+                ColorMatrix(floatArrayOf(
+                    brightnessScale, 0f, 0f, 0f, brightnessOffset,
+                    0f, brightnessScale, 0f, 0f, brightnessOffset,
+                    0f, 0f, brightnessScale, 0f, brightnessOffset,
+                    0f, 0f, 0f, 1f, 0f
+                ))
+            }
+            val brightnessFilter = remember(brightnessMatrix) {
+                ColorFilter.colorMatrix(brightnessMatrix)
+            }
             Image(
-                bitmap = bitmap.asImageBitmap(),
+                bitmap = backgroundImage,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.12f; scaleY = 1.12f }.blur(photoBlur.dp),
                 contentScale = ContentScale.Crop,
-                colorFilter = ColorFilter.colorMatrix(brightnessMatrix)
+                colorFilter = brightnessFilter
             )
             val useDarkOverlay = brightness <= 50f
             val overlayColor = if (useDarkOverlay) Color.Black else Color.White
@@ -130,75 +173,44 @@ internal fun HaliMeoAmbientBackdrop(
             Box(Modifier.fillMaxSize().background(overlayColor.copy(alpha = effectiveOverlay)))
         } else if (haliMeoAtmosphere(backgroundChoice) != null) {
             val atmosphere = haliMeoAnimatedAtmosphere(backgroundChoice, reduceAnimations)!!
-            val lightTop = atmosphere.primary.copy(alpha = 0.075f).compositeOver(Color(0xFFF7F3FC))
-            val lightBottom = atmosphere.secondary.copy(alpha = 0.095f).compositeOver(Color(0xFFECE8F5))
-            Box(Modifier.fillMaxSize().background(
+            val atmosphereBrush = remember(atmosphere, dark) {
+                val lightTop = atmosphere.primary.copy(alpha = 0.075f).compositeOver(Color(0xFFF7F3FC))
+                val lightBottom = atmosphere.secondary.copy(alpha = 0.095f).compositeOver(Color(0xFFECE8F5))
                 if (dark) Brush.verticalGradient(
                     0.0f to atmosphere.top,
                     0.52f to atmosphere.top.copy(red = (atmosphere.top.red * 0.72f + atmosphere.primary.red * 0.28f).coerceIn(0f, 1f), green = (atmosphere.top.green * 0.72f + atmosphere.primary.green * 0.28f).coerceIn(0f, 1f), blue = (atmosphere.top.blue * 0.72f + atmosphere.primary.blue * 0.28f).coerceIn(0f, 1f)),
                     1.0f to atmosphere.bottom
                 ) else Brush.verticalGradient(listOf(lightTop, atmosphere.primary.copy(alpha = 0.045f).compositeOver(Color(0xFFF2EEF8)), lightBottom))
-            ))
+            }
+            Box(Modifier.fillMaxSize().background(atmosphereBrush))
         } else if (backgroundChoice == "default") {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        0.0f to customBase.copy(red = (customBase.red + 0.035f).coerceAtMost(1f), green = (customBase.green + 0.035f).coerceAtMost(1f), blue = (customBase.blue + 0.035f).coerceAtMost(1f)),
-                        0.48f to customBase.copy(red = (customBase.red + 0.012f).coerceAtMost(1f), green = (customBase.green + 0.012f).coerceAtMost(1f), blue = (customBase.blue + 0.012f).coerceAtMost(1f)),
-                        1.0f to if (dark) Color(0xFF05070C) else Color(0xFFECE8F5)
-                    )
+            val defaultBrush = remember(customBase, dark) {
+                Brush.verticalGradient(
+                    0.0f to customBase.copy(red = (customBase.red + 0.035f).coerceAtMost(1f), green = (customBase.green + 0.035f).coerceAtMost(1f), blue = (customBase.blue + 0.035f).coerceAtMost(1f)),
+                    0.48f to customBase.copy(red = (customBase.red + 0.012f).coerceAtMost(1f), green = (customBase.green + 0.012f).coerceAtMost(1f), blue = (customBase.blue + 0.012f).coerceAtMost(1f)),
+                    1.0f to if (dark) Color(0xFF05070C) else Color(0xFFECE8F5)
                 )
-            )
+            }
+            Box(Modifier.fillMaxSize().background(defaultBrush))
         }
         // Stronger but still soft ambient bloom. The slider now has a clearly
         // perceptible full-range response instead of topping out at a faint tint.
-        val glow = ambientIntensity.coerceIn(0f, 1f)
         Box(
             Modifier.align(Alignment.TopCenter).offset(x = driftX.dp, y = (-140).dp + driftY.dp).size(520.dp)
-                .background(
-                    Brush.radialGradient(
-                        0.0f to palette.primary.copy(alpha = 0.40f * glow),
-                        0.38f to palette.secondary.copy(alpha = 0.22f * glow),
-                        0.72f to palette.primary.copy(alpha = 0.07f * glow),
-                        1.0f to Color.Transparent
-                    ), RoundedCornerShape(50)
-                )
+                .background(topGlowBrush, ambientShape)
         )
         Box(
             Modifier.align(Alignment.CenterStart).offset(x = (-195).dp - driftX.dp * 0.55f, y = 40.dp + driftY.dp).size(440.dp)
-                .background(
-                    Brush.radialGradient(
-                        0.0f to palette.tertiary.copy(alpha = 0.27f * glow),
-                        0.46f to palette.primary.copy(alpha = 0.14f * glow),
-                        0.78f to palette.tertiary.copy(alpha = 0.045f * glow),
-                        1.0f to Color.Transparent
-                    ), RoundedCornerShape(50)
-                )
+                .background(sideGlowBrush, ambientShape)
         )
         Box(
             Modifier.align(Alignment.BottomEnd).offset(x = 180.dp - driftX.dp * 0.45f, y = 150.dp - driftY.dp).size(460.dp)
-                .background(
-                    Brush.radialGradient(
-                        0.0f to palette.secondary.copy(alpha = 0.30f * glow),
-                        0.42f to palette.primary.copy(alpha = 0.16f * glow),
-                        0.78f to palette.secondary.copy(alpha = 0.045f * glow),
-                        1.0f to Color.Transparent
-                    ), RoundedCornerShape(50)
-                )
+                .background(bottomGlowBrush, ambientShape)
         )
         Box(
             Modifier.align(Alignment.Center).offset(x = 18.dp, y = 12.dp).size(760.dp, 250.dp)
                 .graphicsLayer { rotationZ = -16f }
-                .background(
-                    Brush.horizontalGradient(
-                        0f to Color.Transparent,
-                        0.22f to palette.secondary.copy(alpha = 0.035f * glow),
-                        0.48f to palette.primary.copy(alpha = 0.095f * glow),
-                        0.72f to palette.tertiary.copy(alpha = 0.055f * glow),
-                        1f to Color.Transparent
-                    ),
-                    RoundedCornerShape(50)
-                )
+                .background(sweepGlowBrush, ambientShape)
         )
     }
 }
