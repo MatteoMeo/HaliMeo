@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 private val Mint = Color(0xFF3E91FF)
 internal val OneUiMotionEasing = CubicBezierEasing(0.22f, 0.25f, 0f, 1f)
-@Composable private fun isHaliMeoDark(): Boolean = when (appThemeModeState.value) { "light" -> false; "system" -> isSystemInDarkTheme(); else -> true }
+@Composable internal fun isHaliMeoDark(): Boolean = when (appThemeModeState.value) { "light" -> false; "system" -> isSystemInDarkTheme(); else -> true }
 @Composable
 private fun haliMeoVisualTokens(): HaliMeoVisualTokens {
     val accent = MaterialTheme.colorScheme.primary
