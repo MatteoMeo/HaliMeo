@@ -1,5 +1,6 @@
 package it.halimeo.app
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -37,8 +38,14 @@ internal suspend fun fetchLatestRelease(channel: String): HaliMeoRelease? {
                 if (connection.responseCode !in 200..299) error("GitHub ha risposto ${connection.responseCode}")
                 response = connection.inputStream.bufferedReader().use { it.readText() }
                 break
-            } catch (error: Exception) { lastError = error; if (attempt < 2) delay(600L) }
-            finally { connection.disconnect() }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                lastError = error
+                if (attempt < 2) delay(600L)
+            } finally {
+                connection.disconnect()
+            }
         }
         response ?: throw (lastError ?: java.io.IOException("Risposta GitHub non disponibile"))
     }
