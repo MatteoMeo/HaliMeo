@@ -1,23 +1,70 @@
-# HaliMeo — architettura
+# HaliMeo — architettura modulare
 
-## App Android
-Kotlin + Jetpack Compose per l'interfaccia principale; Room per il diario locale; DataStore per la sessione; WorkManager per tentare la sincronizzazione quando c'è rete. La missione Monaco è mantenuta come asset HTML locale dentro una WebView, quindi non dipende da GitHub Pages.
+## Obiettivo
 
-## Server privato
-FastAPI + SQLite su PC. Docker pubblica la porta solo su `127.0.0.1:8000`; un tunnel HTTPS deve essere configurato separatamente. Gli account si creano solo tramite invito monouso, mai tramite registrazione pubblica.
+Organizzare l'app in blocchi piccoli, riconoscibili e indipendenti. Modificare una scheda, uno sfondo o una schermata deve richiedere interventi circoscritti, senza dover navigare dentro un unico file enorme.
 
-## Offline-first
-Le modifiche locali entrano in Room prima della chiamata di rete. In assenza di connessione restano sul dispositivo. La sincronizzazione attuale è una prima implementazione con `updatedAt`; prima di usarla per ricordi importanti va aggiunto un cursore di sincronizzazione persistente, gestione rigorosa dei conflitti, propagazione verificata delle cancellazioni e test multi-dispositivo.
+**Vincolo non negoziabile:** le estrazioni devono mantenere invariati pixel, colori, gradienti, trasparenze, blur Haze/Prismal, ombre, raggi, animazioni, spaziature e comportamento. Le modifiche strutturali non sono un redesign.
 
-## Dati e sicurezza
-- HTTPS obbligatorio per il traffico esterno.
-- Password hashate con bcrypt; token JWT con scadenza.
-- Recupero password tramite codice email monouso, hashato nel DB, valido 10 minuti e con massimo 5 tentativi.
-- Configurare SMTP nel file server/.env (variabili HALIMEO_SMTP_*) prima di abilitare il recupero password.
-- Codici invito monouso memorizzati sul server solo come hash.
-- Nessuna registrazione pubblica.
-- Backup server cifrati e conservati anche fuori dal PC.
-- Non inserire segreti, chiavi JWT o chiavi private di firma nel repository.
+## Struttura target
 
-## Limiti dell'implementazione iniziale
-La schermata di accesso e l'API login/invito sono predisposte. L'account proprietario si inizializza localmente tramite `server/bootstrap_owner.py`. La sincronizzazione è una base funzionale, ma non ancora certificata per conflitti o uso con dati unici. Il backup nativo dell'intero DB e il flusso completo di aggiornamento APK con verifica Ed25519 sono da completare prima di una release reale.
+```text
+it.halimeo.app/
+├── core/
+│   ├── theme/          # palette, typography, visual tokens
+│   ├── motion/         # animazioni e motion tokens
+│   ├── graphics/       # decoder, cache e utility immagini
+│   └── platform/       # integrazioni Android condivise
+├── ui/
+│   ├── components/
+│   │   ├── cards/      # contenitori e varianti delle schede
+│   │   ├── buttons/    # pulsanti e controlli condivisi
+│   │   ├── icons/      # tile e icone riutilizzabili
+│   │   ├── dialogs/    # dialog e sheet
+│   │   └── navigation/# navbar e componenti di navigazione
+│   └── backgrounds/   # sfondi, atmosfere, foto e livelli ambientali
+├── feature/
+│   ├── auth/           # login, inviti e accesso social
+│   ├── diary/          # feed, post, dettaglio e modifica ricordi
+│   ├── settings/       # impostazioni, profilo, Theme Center, sync
+│   ├── albums/         # album condivisi
+│   └── trips/          # viaggi e missioni
+├── navigation/         # destinazioni e grafo di navigazione
+├── data/
+│   ├── local/          # Room, DAO e persistenza
+│   ├── model/          # modelli e mapping
+│   └── repository/     # repository e coordinamento offline-first
+├── network/            # Retrofit, API, DTO ed errori HTTP
+└── sync/               # WorkManager, code e retry
+```
+
+## Regole di responsabilità
+
+- **Cards:** solo struttura e presentazione; non devono conoscere API, database o sessione.
+- **Backgrounds:** rendering di gradienti, immagini e atmosfere; le preferenze vengono passate come stato/parametri, non lette da repository o API.
+- **Feature:** compongono i componenti condivisi e gestiscono lo stato della schermata.
+- **Core/theme e core/motion:** unica fonte per token visivi e animazioni.
+- **Data/repository:** regole applicative e persistenza locale; nessuna dipendenza da Compose.
+- **Network:** trasporto e contratti API, senza logica UI.
+- **Sync:** coordinamento asincrono, retry e vincoli di rete.
+
+## Regole di migrazione
+
+1. Estrarre un blocco coeso alla volta; evitare grandi spostamenti automatici.
+2. Rendere esplicite le dipendenze tramite parametri e state holder.
+3. Non duplicare token, raggi, padding, colori, gradienti o stili glass.
+4. Spostare sempre IO, decodifica/compressione immagini e rete fuori dal main thread.
+5. Conservare chiavi SharedPreferences/DataStore, schema Room, API, deep link e nomi dei worker.
+6. Eliminare codice legacy solo dopo aver verificato tutte le referenze e le migrazioni dati.
+7. Compilare e testare dopo ogni estrazione; separare refactoring strutturale e cambiamenti funzionali.
+
+## Stato della migrazione
+
+- Già separati: `HaliMeoMotion.kt`, `HaliMeoTypography.kt`, `HaliMeoVisualTokens.kt`, `ScaledImageDecoder.kt`.
+- Prima estrazione UI: tile icona delle categorie Impostazioni in `ui/components/SettingsCategoryIcon.kt`.
+- `MainActivity.kt` è ancora il contenitore legacy di schermate e orchestrazione: va ridotto per blocchi, non riscritto in un unico passaggio.
+- Prossimi blocchi: primitive per schede; sfondo ambientale; feature Settings/Theme Center; feature Diary; navigazione e orchestrazione.
+
+## Criterio di completamento
+
+Una modifica a una scheda deve interessare il modulo cards; una modifica allo sfondo il modulo backgrounds; una modifica al Theme Center la sua feature e, solo se necessario, i token condivisi. Le feature non devono più richiedere modifiche a un file centrale monolitico.
