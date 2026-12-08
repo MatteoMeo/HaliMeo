@@ -1608,40 +1608,29 @@ internal fun SettingsScreen(
         }
 
         if (showDeveloperPinDialog) {
-            AlertDialog(
-                                shape = RoundedCornerShape(30.dp),
-                containerColor = visuals.popupSurfaceColor, titleContentColor = MaterialTheme.colorScheme.onSurface, textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                onDismissRequest = { showDeveloperPinDialog = false; developerPin = "" },
-                title = { Text("Opzioni sviluppatore") },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Inserisci il PIN per sbloccare gli strumenti avanzati.")
-                        OutlinedTextField(
-                            value = developerPin,
-                            onValueChange = { developerPin = it.filter(Char::isDigit).take(4); developerPinError = false },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            label = { Text("PIN") },
-                            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
-                            isError = developerPinError,
-                            shape = RoundedCornerShape(22.dp)
-                        ,
-                        colors = visuals.textFieldColors)
-                        if (developerPinError) Text("PIN non corretto.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            DeveloperPinDialog(
+                pin = developerPin,
+                onPinChange = {
+                    developerPin = it.filter(Char::isDigit).take(4)
+                    developerPinError = false
+                },
+                hasError = developerPinError,
+                popupSurfaceColor = visuals.popupSurfaceColor,
+                textFieldColors = visuals.textFieldColors,
+                onDismiss = {
+                    showDeveloperPinDialog = false
+                    developerPin = ""
+                },
+                onUnlock = {
+                    if (developerPin == "0802") {
+                        developerUnlocked = true
+                        selectedSettingsPage = "developer"
+                        showDeveloperPinDialog = false
+                        developerPin = ""
+                    } else {
+                        developerPinError = true
                     }
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        if (developerPin == "0802") {
-                            developerUnlocked = true
-                            selectedSettingsPage = "developer"
-                            showDeveloperPinDialog = false
-                            developerPin = ""
-                        } else developerPinError = true
-                    }) { Text("Sblocca") }
-                },
-                dismissButton = { TextButton(onClick = { showDeveloperPinDialog = false; developerPin = "" }) { Text("Annulla") } }
+                }
             )
         }
 
