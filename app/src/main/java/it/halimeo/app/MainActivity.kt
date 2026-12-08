@@ -1,5 +1,7 @@
 package it.halimeo.app
 
+import it.halimeo.app.feature.trips.TripsScreen
+
 import it.halimeo.app.feature.auth.SocialAuthButton
 import it.halimeo.app.ui.components.AnimatedPageTitle
 
@@ -824,7 +826,13 @@ class MainActivity:ComponentActivity() {
                         0 -> DiaryScreen(entries, repo,
                             { entry -> nav.navigate("memory/${entry.id}") }
                         )
-                        1 -> TripsScreen(onOpenMonaco = { nav.navigate("tripMonaco") })
+                        1 -> TripsScreen(
+                            onOpenMonaco = { nav.navigate("tripMonaco") },
+                            reduceAnimations = reduceAnimationsState.value,
+                            glassSurfaceColor = frostedSurfaceColor(),
+                            glassEdgeColor = frostedEdgeColor(),
+                            motionEasing = OneUiMotionEasing
+                        )
                         else -> SettingsScreen(
                             displayName = displayName, session = session, repo = repo,
                             activity = activity, ctx = ctx,
@@ -5425,76 +5433,6 @@ private fun EditScreen(
     }
     }
 }
-@Composable
-private fun TripsScreen(onOpenMonaco: () -> Unit) {
-    val tripsHaze = rememberHazeState()
-    val tripsGlassTint = frostedSurfaceColor()
-    val tripsGlassStyleBackground = MaterialTheme.colorScheme.surface
-    val tripsGlassStyle = remember(tripsGlassTint) {
-        HazeBlurStyle {
-            backgroundColor(tripsGlassStyleBackground.copy(alpha = 0.42f))
-            colorEffects(listOf(HazeColorEffect.tint(tripsGlassTint.copy(alpha = 0.15f))))
-            fallbackColorEffect(HazeColorEffect.tint(tripsGlassTint.copy(alpha = 0.28f)))
-        }
-    }
-    val tripsScrollState = rememberScrollState()
-    val tripsHeaderCollapsed by remember { derivedStateOf { tripsScrollState.value > 48 } }
-    val tripsTitleScale by animateFloatAsState(
-        targetValue = if (tripsHeaderCollapsed) 0.76f else 1f,
-        animationSpec = if (reduceAnimationsState.value) tween(0) else tween(90, easing = OneUiMotionEasing),
-        label = "tripsTitleScale"
-    )
-    Column(
-        Modifier.fillMaxSize().background(Color.Transparent).hazeSource(tripsHaze).verticalScroll(tripsScrollState).padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 112.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Text(
-            "I vostri viaggi",
-            modifier = Modifier.graphicsLayer {
-                scaleX = tripsTitleScale
-                scaleY = tripsTitleScale
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-            },
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.headlineMedium.copy(fontSize = 33.sp, letterSpacing = (-0.9).sp),
-            fontWeight = FontWeight.Bold,
-            maxLines = 1
-        )
-        Text(
-            "Apri un viaggio per entrare nella sua pagina dedicata.",
-            modifier = Modifier.height(if (tripsHeaderCollapsed) 0.dp else 24.dp).graphicsLayer { alpha = if (tripsHeaderCollapsed) 0f else 1f },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium
-        )
-        val tripInteraction = remember { MutableInteractionSource() }
-        Surface(
-            modifier = Modifier.fillMaxWidth()
-                .haliMeoPressScale(tripInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.975f, label = "tripCardPress")
-                .hazeBlur(HazeInput.Sources(tripsHaze), tripsGlassStyle)
-                .clip(RoundedCornerShape(30.dp))
-                .clickable(interactionSource = tripInteraction, indication = LocalIndication.current, onClick = onOpenMonaco),
-            shape = RoundedCornerShape(30.dp),
-            color = frostedSurfaceColor(),
-            border = androidx.compose.foundation.BorderStroke(1.dp, frostedEdgeColor()),
-            tonalElevation = 0.dp
-        ) {
-            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(76.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), MaterialTheme.colorScheme.primary.copy(alpha = 0.20f), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.76f)))), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.LocationCity, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(36.dp))
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("Monaco di Baviera", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text("Il vostro prossimo capitolo", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("Apri viaggio", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                    }
-                }
-            }
-        }
-    }
-}
-
 private const val MONACO_TRIP_URL = "https://matteomeo.github.io/compleanno-alex/"
 
 @SuppressLint("SetJavaScriptEnabled")
