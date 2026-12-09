@@ -82,27 +82,28 @@ internal fun DiaryScreen(
     textFieldColors: TextFieldColors,
     profilePhotoRefresh: Int = 0
 ) {
+    val socialDialogs = remember { DiarySocialDialogState() }
     var query by remember { mutableStateOf("") }
     var searchExpanded by remember { mutableStateOf(false) }
     var selectedDate by remember { mutableStateOf<String?>(null) }
     var showCalendar by remember { mutableStateOf(false) }
     val calendarState = rememberDatePickerState()
     var expandedEntryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var socialEntries by remember { mutableStateOf<Map<String, it.halimeo.app.network.SocialFeedEntry>>(emptyMap()) }
-    var commentsEntry by remember { mutableStateOf<DiaryEntry?>(null) }
-    var comments by remember { mutableStateOf<List<it.halimeo.app.network.SocialComment>>(emptyList()) }
-    var commentDraft by remember { mutableStateOf("") }
-    var commentsBusy by remember { mutableStateOf(false) }
+    var socialEntries by socialDialogs.socialEntries
+    var commentsEntry by socialDialogs.commentsEntry
+    var comments by socialDialogs.comments
+    var commentDraft by socialDialogs.commentDraft
+    var commentsBusy by socialDialogs.commentsBusy
     var currentUserId by remember { mutableStateOf("") }
-    var albumEntry by remember { mutableStateOf<DiaryEntry?>(null) }
-    var albums by remember { mutableStateOf<List<it.halimeo.app.network.SocialAlbum>>(emptyList()) }
-    var albumTitle by remember { mutableStateOf("") }
-    var albumBusy by remember { mutableStateOf(false) }
-    var albumsBrowserOpen by remember { mutableStateOf(false) }
-    var albumBrowserTitle by remember { mutableStateOf("") }
-    var selectedAlbum by remember { mutableStateOf<it.halimeo.app.network.SocialAlbum?>(null) }
-    var albumDetail by remember { mutableStateOf<it.halimeo.app.network.SocialAlbumDetail?>(null) }
-    var albumDetailBusy by remember { mutableStateOf(false) }
+    var albumEntry by socialDialogs.albumEntry
+    var albums by socialDialogs.albums
+    var albumTitle by socialDialogs.albumTitle
+    var albumBusy by socialDialogs.albumBusy
+    var albumsBrowserOpen by socialDialogs.albumsBrowserOpen
+    var albumBrowserTitle by socialDialogs.albumBrowserTitle
+    var selectedAlbum by socialDialogs.selectedAlbum
+    var albumDetail by socialDialogs.albumDetail
+    var albumDetailBusy by socialDialogs.albumDetailBusy
     var storyIndex by remember { mutableIntStateOf(-1) }
     var coverPickerTarget by remember { mutableStateOf<String?>(null) }
     val coverPrefsContext = LocalContext.current
@@ -555,239 +556,18 @@ internal fun DiaryScreen(
         }
     }
     }
-    if (albumEntry != null) {
-        AlertDialog(
-                        shape = RoundedCornerShape(30.dp),
-            containerColor = popupSurfaceColor, titleContentColor = MaterialTheme.colorScheme.onSurface, textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            onDismissRequest = { albumEntry = null },
-            title = { Text("Aggiungi a un album") },
-            text = {
-                Column(Modifier.fillMaxWidth().heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (albumBusy) CircularProgressIndicator(modifier = Modifier.size(22.dp))
-                    else if (albums.isEmpty()) Text("Non avete ancora creato album.")
-                    else albums.forEach { album ->
-                        TextButton(onClick = {
-                            val target = albumEntry ?: return@TextButton
-                            albumBusy = true
-                            socialScope.launch {
-                                runCatching { repo.addEntryToAlbum(album.id, target.id) }
-                                albumBusy = false
-                                albumEntry = null
-                            }
-                        }, modifier = Modifier.fillMaxWidth()) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.CollectionsBookmark, contentDescription = null)
-                                Spacer(Modifier.width(10.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(album.title, fontWeight = FontWeight.SemiBold)
-                                    Text("${album.entryCount} ricordi", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
-                            }
-                        }
-                    }
-                    HorizontalDivider()
-                    OutlinedTextField(value = albumTitle, onValueChange = { albumTitle = it.take(100) },
-                        modifier = Modifier.fillMaxWidth(), label = { Text("Nome del nuovo album") }, singleLine = true,
-                        shape = RoundedCornerShape(22.dp),
-                        colors = textFieldColors)
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = albumTitle.isNotBlank() && !albumBusy, onClick = {
-                    val target = albumEntry ?: return@TextButton
-                    albumBusy = true
-                    socialScope.launch {
-                        runCatching { repo.createAlbum(albumTitle.trim()) }
-                            .onSuccess { repo.addEntryToAlbum(it.id, target.id); albumTitle = "" }
-                        albumBusy = false
-                        albumEntry = null
-                    }
-                }) { Text("Crea e aggiungi") }
-            },
-            dismissButton = { TextButton(onClick = { albumEntry = null }) { Text("Chiudi") } }
-        )
-    }
-    if (albumsBrowserOpen) {
-        AlertDialog(
-                        shape = RoundedCornerShape(30.dp),
-            containerColor = popupSurfaceColor, titleContentColor = MaterialTheme.colorScheme.onSurface, textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            onDismissRequest = { albumsBrowserOpen = false },
-            title = { Text("I vostri album") },
-            text = {
-                Column(Modifier.fillMaxWidth().heightIn(max = 430.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = albumBrowserTitle,
-                        onValueChange = { albumBrowserTitle = it.take(100) },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Crea un album") },
-                        singleLine = true
-                    ,
-                        shape = RoundedCornerShape(22.dp),
-                        colors = textFieldColors)
-                    if (albumBusy) CircularProgressIndicator(modifier = Modifier.size(22.dp))
-                    else if (albums.isEmpty()) Text("Ancora nessun album. Create il primo per raccogliere i vostri momenti.")
-                    else Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        albums.forEach { album ->
-                            TextButton(onClick = {
-                                selectedAlbum = album
-                                albumsBrowserOpen = false
-                                albumDetailBusy = true
-                                socialScope.launch {
-                                    albumDetail = runCatching { repo.loadAlbum(album.id) }.getOrNull()
-                                    albumDetailBusy = false
-                                }
-                            }, modifier = Modifier.fillMaxWidth()) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.CollectionsBookmark, contentDescription = null)
-                                    Spacer(Modifier.width(10.dp))
-                                    Column(Modifier.weight(1f)) {
-                                        Text(album.title, fontWeight = FontWeight.SemiBold)
-                                        Text("${album.entryCount} ricordi", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = albumBrowserTitle.isNotBlank() && !albumBusy, onClick = {
-                    albumBusy = true
-                    socialScope.launch {
-                        runCatching { repo.createAlbum(albumBrowserTitle.trim()) }
-                            .onSuccess { created ->
-                                albumBrowserTitle = ""
-                                albums = runCatching { repo.loadAlbums().albums }.getOrDefault(albums + created)
-                            }
-                        albumBusy = false
-                    }
-                }) { Text("Crea album") }
-            },
-            dismissButton = { TextButton(onClick = { albumsBrowserOpen = false }) { Text("Chiudi") } }
-        )
-    }
-    if (selectedAlbum != null) {
-        AlertDialog(
-                        shape = RoundedCornerShape(30.dp),
-            containerColor = popupSurfaceColor, titleContentColor = MaterialTheme.colorScheme.onSurface, textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            onDismissRequest = { selectedAlbum = null; albumDetail = null },
-            title = { Text(albumDetail?.title ?: selectedAlbum?.title ?: "Album") },
-            text = {
-                Column(Modifier.fillMaxWidth().heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    if (albumDetailBusy) CircularProgressIndicator(modifier = Modifier.size(22.dp))
-                    else if (albumDetail == null) Text("Impossibile caricare questo album. Controllate la connessione e riprovate.")
-                    else if (albumDetail!!.entries.isEmpty()) Text("Questo album è ancora vuoto.")
-                    else Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        albumDetail!!.entries.forEach { item ->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(surfaceColor).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f).clickable {
-                                    entries.firstOrNull { it.id == item.id }?.let(onOpenMemory)
-                                    selectedAlbum = null
-                                    albumDetail = null
-                                }) {
-                                    Text(item.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                                    Text("${item.authorName} · ${displayHaliMeoDate(item.memoryDate)}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-                                }
-                                IconButton(onClick = {
-                                    val target = selectedAlbum ?: return@IconButton
-                                    albumDetailBusy = true
-                                    socialScope.launch {
-                                        runCatching { repo.removeEntryFromAlbum(target.id, item.id) }
-                                        albumDetail = runCatching { repo.loadAlbum(target.id) }.getOrNull()
-                                        albums = runCatching { repo.loadAlbums().albums }.getOrDefault(albums)
-                                        albumDetailBusy = false
-                                    }
-                                }) {
-                                    Icon(Icons.Default.RemoveCircleOutline, contentDescription = "Rimuovi dall'album", tint = MaterialTheme.colorScheme.error)
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { selectedAlbum = null; albumDetail = null }) { Text("Fatto") } }
-        )
-    }
-    if (commentsEntry != null) {
-        AlertDialog(
-                        shape = RoundedCornerShape(30.dp),
-            containerColor = popupSurfaceColor, titleContentColor = MaterialTheme.colorScheme.onSurface, textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            onDismissRequest = { commentsEntry = null },
-            title = { Text("Commenti") },
-            text = {
-                Column(Modifier.fillMaxWidth().heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (commentsBusy) CircularProgressIndicator(modifier = Modifier.size(22.dp))
-                    else if (comments.isEmpty()) Text("Ancora nessun commento. Inizia tu!", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        comments.forEach { comment ->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(surfaceColor).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(comment.authorName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-                                    Text(comment.body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                                }
-                                if (comment.userId == currentUserId) {
-                                    IconButton(onClick = {
-                                        val target = commentsEntry ?: return@IconButton
-                                        comments = comments.filterNot { it.id == comment.id }
-                                        socialScope.launch {
-                                            runCatching { repo.deleteEntryComment(target.id, comment.id) }
-                                            val existing = socialEntries[target.id]
-                                            if (existing != null) socialEntries = socialEntries + (target.id to existing.copy(
-                                                commentCount = (existing.commentCount - 1).coerceAtLeast(0),
-                                                comments = existing.comments.filterNot { it.id == comment.id }
-                                            ))
-                                        }
-                                    }) {
-                                        Icon(Icons.Default.DeleteOutline, contentDescription = "Elimina commento", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    OutlinedTextField(value = commentDraft, onValueChange = { commentDraft = it.take(4000) },
-                        modifier = Modifier.fillMaxWidth(), label = { Text("Scrivi un commento") }, maxLines = 3,
-                        shape = RoundedCornerShape(22.dp),
-                        colors = textFieldColors)
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = commentDraft.isNotBlank() && !commentsBusy, onClick = {
-                    val target = commentsEntry ?: return@TextButton
-                    val draft = commentDraft.trim()
-                    commentsBusy = true
-                    socialScope.launch {
-                        runCatching { repo.addEntryComment(target.id, draft) }
-                            .onSuccess { response ->
-                                comments = comments + it.halimeo.app.network.SocialComment(
-                                    id = response.id,
-                                    body = response.body,
-                                    userId = response.userId,
-                                    authorName = response.authorName,
-                                    createdAt = response.createdAt,
-                                    updatedAt = response.updatedAt
-                                )
-                                commentDraft = ""
-                                val existing = socialEntries[target.id]
-                                if (existing != null) {
-                                    val appended = it.halimeo.app.network.SocialComment(
-                                        id = response.id, body = response.body, userId = response.userId,
-                                        authorName = response.authorName, createdAt = response.createdAt, updatedAt = response.updatedAt
-                                    )
-                                    socialEntries = socialEntries + (target.id to existing.copy(
-                                        commentCount = existing.commentCount + 1,
-                                        comments = existing.comments + appended
-                                    ))
-                                }
-                            }
-                        commentsBusy = false
-                    }
-                }) { Text("Invia") }
-            },
-            dismissButton = { TextButton(onClick = { commentsEntry = null }) { Text("Chiudi") } }
-        )
-    }
+    DiarySocialDialogs(
+        state = socialDialogs,
+        entries = entries,
+        repo = repo,
+        onOpenMemory = onOpenMemory,
+        currentUserId = currentUserId,
+        surfaceColor = surfaceColor,
+        popupSurfaceColor = popupSurfaceColor,
+        textFieldColors = textFieldColors
+    )
+
+
 
     // Full-screen private story viewer. Tap either side of the photo to move between memories.
     if (storyIndex in photoHighlights.indices) {
