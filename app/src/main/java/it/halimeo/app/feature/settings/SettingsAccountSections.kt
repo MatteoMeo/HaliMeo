@@ -32,8 +32,9 @@ import it.halimeo.app.data.DiaryRepository
 import it.halimeo.app.data.SessionStore
 import it.halimeo.app.frostedEdgeColor
 import it.halimeo.app.feature.auth.requestGoogleCredential
-import it.halimeo.app.feature.diary.haliMeoPressScale
+import it.halimeo.app.haliMeoPressScale
 import it.halimeo.app.network.*
+import it.halimeo.app.ui.components.SettingsCategoryIcon
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -241,9 +242,9 @@ internal fun SettingsProfileSection(
                 Text("I ricordi vengono salvati sul dispositivo prima della sincronizzazione.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
                 if (isProfileEditing) {
                     OutlinedTextField(value = profileNickname, onValueChange = { profileNickname = it }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), label = { Text("Nome o soprannome") }, singleLine = true,
-                        colors = visuals.visuals.textFieldColors)
+                        colors = visuals.textFieldColors)
                     OutlinedTextField(value = profileAbout, onValueChange = { profileAbout = it }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), label = { Text("Una piccola descrizione") }, placeholder = { Text("Es. collezionisti di ricordi dal 2024") }, minLines = 2, maxLines = 3,
-                        colors = visuals.visuals.textFieldColors)
+                        colors = visuals.textFieldColors)
                     Button(
                         enabled = !profileUploadBusy,
                         onClick = {
