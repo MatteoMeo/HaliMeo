@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
@@ -159,8 +160,8 @@ internal fun SettingsScreen(
     val settingsPrismalDensity = LocalDensity.current
     val settingsAccent = MaterialTheme.colorScheme.primary
     val settingsSecondary = MaterialTheme.colorScheme.secondary
-    val settingsGlassTint = frostedSurfaceColor()
-    val settingsGlassFallback = frostedSurfaceStrongColor()
+    val settingsGlassTint = settingsAccent.copy(alpha = 0.26f).compositeOver(Color(0xFF29252F))
+    val settingsGlassFallback = settingsAccent.copy(alpha = 0.32f).compositeOver(Color(0xFF17141D))
     val settingsAuthGlassStyle = remember(settingsAccent, settingsGlassTint, settingsGlassFallback) {
         HazeBlurStyle {
             // Keep the backdrop blur while avoiding a nearly opaque tint over it.
