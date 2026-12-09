@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.compositeOver
  * Keep the midnight base neutral: the selected accent is a light source and a
  * state color, not a tint that floods every surface.
  */
-internal data class HaliMeoVisualTokens(
+data class HaliMeoVisualTokens(
     val background: Color,
     val surface: Color,
     val strongSurface: Color,
@@ -60,7 +60,7 @@ internal data class HaliMeoVisualTokens(
     }
 }
 /** Resolves a named backdrop accent without coupling the theme to its UI state. */
-internal fun backgroundAccentFor(name: String, fallback: Color): Color = when (name) {
+fun backgroundAccentFor(name: String, fallback: Color): Color = when (name) {
     "blue" -> Color(0xFF3E91FF)
     "lavender" -> Color(0xFF8878FF)
     "mint" -> Color(0xFF2F9DAB)

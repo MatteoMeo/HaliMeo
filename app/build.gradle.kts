@@ -60,6 +60,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core:motion"))
+    implementation(project(":core:visualtokens"))
     // Haze: blur of the content behind floating glass surfaces, following Morphe’s pattern.
     implementation("dev.chrisbanes.haze:haze:2.2.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.2.0")
