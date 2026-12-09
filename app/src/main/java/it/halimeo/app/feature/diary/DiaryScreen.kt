@@ -104,8 +104,9 @@ internal fun DiaryScreen(
     var selectedAlbum by socialDialogs.selectedAlbum
     var albumDetail by socialDialogs.albumDetail
     var albumDetailBusy by socialDialogs.albumDetailBusy
-    var storyIndex by remember { mutableIntStateOf(-1) }
-    var coverPickerTarget by remember { mutableStateOf<String?>(null) }
+    val storyState = remember { DiaryStoryInteractionState() }
+    var storyIndex by storyState.storyIndex
+    var coverPickerTarget by storyState.coverPickerTarget
     val coverPrefsContext = LocalContext.current
     val highlightCoverOverrides = remember {
         androidx.compose.runtime.mutableStateMapOf<String, String>().apply {
@@ -403,82 +404,20 @@ internal fun DiaryScreen(
                     contentPadding = PaddingValues(top = 4.dp, bottom = 100.dp)
                 ) {
                     if (query.isBlank()) {
-                        if (photoHighlights.isNotEmpty()) {
-                            item(key = "memory_highlights") {
-                                Column(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.padding(bottom = 4.dp)) {
-                                    Text("Highlights", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                    androidx.compose.foundation.lazy.LazyRow(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                                    ) {
-                                        itemsIndexed(photoHighlights, key = { _, item -> item.id }) { index, highlight ->
-                                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(76.dp)) {
-                                                val coverId = highlightCoverOverrides[highlight.id] ?: highlight.id
-                                                val storyBitmap = diaryPhotoSet[coverId] ?: diaryPhotoSet[highlight.id]
-                                                Box(
-                                                    Modifier.size(66.dp).pointerInput(highlight.id) {
-                                                        detectTapGestures(
-                                                            onTap = { storyIndex = index },
-                                                            onLongPress = { coverPickerTarget = highlight.id }
-                                                        )
-                                                    },
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Box(
-                                                        Modifier.fillMaxSize().clip(CircleShape)
-                                                            .background(Brush.sweepGradient(listOf(
-                                                                MaterialTheme.colorScheme.primary,
-                                                                MaterialTheme.colorScheme.tertiary,
-                                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
-                                                                MaterialTheme.colorScheme.primary
-                                                            )))
-                                                            .padding(3.dp)
-                                                    ) {
-                                                        Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.surface)) {
-                                                            if (storyBitmap != null) Image(
-                                                                bitmap = storyBitmap.asImageBitmap(),
-                                                                contentDescription = "Apri ${highlight.title}",
-                                                                modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                                                contentScale = ContentScale.Crop
-                                                            ) else Icon(Icons.Default.Photo, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp).align(Alignment.Center))
-                                                        }
-                                                    }
-                                                    if (highlightCoverOverrides.containsKey(highlight.id)) {
-                                                        Box(Modifier.align(Alignment.BottomEnd).size(19.dp).clip(CircleShape)
-                                                            .background(MaterialTheme.colorScheme.primary).border(1.dp, MaterialTheme.colorScheme.surface, CircleShape),
-                                                            contentAlignment = Alignment.Center) {
-                                                            Icon(Icons.Default.Edit, contentDescription = "Copertina personalizzata", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(10.dp))
-                                                        }
-                                                    }
-                                                }
-                                                Text(highlight.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            }
-                                        }                                   }
-                                }
-                            }
-                        }
-                        if (memoriesToday.isNotEmpty()) {
-                            item(key = "today_in_history") {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                        Icon(Icons.Default.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                                        Text("Oggi nella vostra storia", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                    }
-                                    memoriesToday.forEach { memory ->
-                                        Surface(
-                                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onOpenMemory(memory) },
-                                            shape = RoundedCornerShape(18.dp), color = strongSurfaceColor,
-                                            border = androidx.compose.foundation.BorderStroke(1.dp, edgeColor)
-                                        ) {
-                                            Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                Text(memory.title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                                Text(displayHaliMeoDate(memory.memoryDate), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        diaryHighlightsItem(
+                            photoHighlights = photoHighlights,
+                            diaryPhotoSet = diaryPhotoSet,
+                            highlightCoverOverrides = highlightCoverOverrides,
+                            onOpenStory = { storyState.storyIndex.intValue = it },
+                            onChooseCover = { storyState.coverPickerTarget.value = it }
+                        )
+                        diaryHistoryItem(
+                            memoriesToday = memoriesToday,
+                            strongSurfaceColor = strongSurfaceColor,
+                            edgeColor = edgeColor,
+                            onOpenMemory = onOpenMemory
+                        )
+                    }
                     itemsIndexed(filtered, key = { _, entry -> entry.id }, contentType = { _, _ -> "diary_entry" }) { _, entry ->
                         val expanded = entry.id in expandedEntryIds
                         val accent = MaterialTheme.colorScheme.primary
@@ -665,32 +604,12 @@ internal fun DiaryScreen(
                     }, modifier = Modifier.fillMaxWidth()) {
                         Text("Ripristina copertina originale", modifier = Modifier.fillMaxWidth())
                     }
-                    entries.filter { !it.photoUri.isNullOrBlank() && it.id != targetId }.forEach { candidate ->
-                        Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
-                                highlightCoverOverrides[targetId] = candidate.id
-                                val prefs = coverPrefsContext.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
-                                prefs.edit().putStringSet("halimeo_highlight_covers", highlightCoverOverrides.entries.map { "${it.key}|${it.value}" }.toSet()).apply()
-                                coverPickerTarget = null
-                            }.padding(7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            val coverBitmap = diaryPhotoSet[candidate.id]
-                            if (coverBitmap != null) Image(coverBitmap.asImageBitmap(), contentDescription = null, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(11.dp)), contentScale = ContentScale.Crop)
-                            else Box(Modifier.size(48.dp).clip(RoundedCornerShape(11.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Photo, contentDescription = null)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(candidate.title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(displayHaliMeoDate(candidate.memoryDate), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-                            }
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { coverPickerTarget = null }) { Text("Fine") } }
-        )
-    }
-}
+                    en    DiaryStoryOverlays(
+        state = storyState,
+        entries = entries,
+        photoHighlights = photoHighlights,
+        diaryPhotoSet = diaryPhotoSet,
+        highlightCoverOverrides = highlightCoverOverrides,
+        popupSurfaceColor = popupSurfaceColor,
+        onOpenMemory = onOpenMemory
+    )
