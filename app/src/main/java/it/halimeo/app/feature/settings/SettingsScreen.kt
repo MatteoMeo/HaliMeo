@@ -301,21 +301,20 @@ internal fun SettingsScreen(
         Modifier.fillMaxWidth()
             .shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.22f))
             .clip(shape)
-            .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
-            .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.34f), Color(0xFF344762).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.62f))))
-            .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), shape)
-            .drawPrismalGlass(
-                backdrop = settingsPrismalBackdrop,
-                shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(radius) },
-                effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
-                onDrawSurface = {
-                    drawRect(Brush.verticalGradient(listOf(Color(0xFF9AA8C5).copy(alpha = 0.018f), settingsAccent.copy(alpha = 0.045f), Color(0xFF1D2A40).copy(alpha = 0.40f))))
-                }
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color(0xFF71829F).copy(alpha = 0.34f),
+                        Color(0xFF3B506F).copy(alpha = 0.48f),
+                        Color(0xFF202F49).copy(alpha = 0.68f)
+                    )
+                )
             )
+            .border(1.dp, Color(0xFFC7D5EC).copy(alpha = 0.20f), shape)
 
     Box(Modifier.fillMaxSize()) {
         if (selectedSettingsPage == "appInfo") {
-            Column(Modifier.fillMaxSize().background(Color.Transparent).hazeSource(settingsHaze).prismalGlassLayer(settingsPrismalBackdrop)) {
+            Column(Modifier.fillMaxSize().background(Color.Transparent)) {
                 SettingsRouteHeader(
                     selectedPage = "appInfo",
                     onBack = { selectedSettingsPage = null }
