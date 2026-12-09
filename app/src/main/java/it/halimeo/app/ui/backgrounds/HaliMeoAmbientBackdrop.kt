@@ -147,7 +147,7 @@ internal fun HaliMeoAmbientBackdrop(
     }
     Box(
         modifier = modifier.clipToBounds().background(
-            if (backgroundChoice == "photo") customBase
+            if (backgroundChoice == "photo") Brush.solidColor(customBase)
             else haliMeoAuthBackdrop(backgroundChoice, reduceAnimations, dark)
         )
     ) {
