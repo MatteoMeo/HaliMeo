@@ -269,7 +269,7 @@ internal fun HaliMeoMainShell(
                             displayName = displayName, session = session, repo = repo,
                             activity = activity, ctx = ctx,
                             focusUpdater = focusUpdater,
-                            onUpdaterFocused = { focusUpdater = false },
+                            onUpdaterFocused = { onUpdaterFocused() },
                             sharedState = SettingsScreenState(
                                 backgroundColor = customBackgroundColorState,
                                 backgroundUri = customBackgroundUriState,
