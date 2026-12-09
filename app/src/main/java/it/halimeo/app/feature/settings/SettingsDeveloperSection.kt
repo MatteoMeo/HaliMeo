@@ -59,6 +59,8 @@ internal fun SettingsDeveloperSection(
     var developerPinError by state.pinError
     var serverBusy by state.serverBusy
     var developerStatus by state.status
+    val accentText = MaterialTheme.colorScheme.primary
+    val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
 
         if (isOwner == true && (selectedPage == null || selectedPage == "developer")) {
         Card(
@@ -130,8 +132,6 @@ internal fun SettingsDeveloperSection(
                     }
                 }
             }
-        }
-
         }
 
         }

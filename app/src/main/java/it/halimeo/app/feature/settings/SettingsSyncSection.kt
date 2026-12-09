@@ -95,4 +95,5 @@ internal fun SettingsSyncSection(
         }
 
         }
+    }
 }
