@@ -62,7 +62,7 @@ internal fun SettingsDeveloperSection(
     val accentText = MaterialTheme.colorScheme.primary
     val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
 
-        if (isOwner == true && (selectedPage == null || selectedPage == "developer")) {
+    if (isOwner == true && (selectedPage == null || selectedPage == "developer")) {
         Card(
             modifier = Modifier.fillMaxWidth()
                 
