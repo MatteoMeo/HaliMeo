@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/ui-ux-refresh
+      - refactor/complete-modularization
     paths:
       - 'app/**'
       - 'core/**'
