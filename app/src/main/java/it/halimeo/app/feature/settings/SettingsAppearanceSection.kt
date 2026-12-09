@@ -29,7 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import it.halimeo.app.applyLauncherIcon
+import it.halimeo.app.core.platform.applyLauncherIcon
 import it.halimeo.app.frostedEdgeColor
 import it.halimeo.app.haliMeoPressScale
 import it.halimeo.app.core.settings.readBackgroundBrightness

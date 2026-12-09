@@ -180,16 +180,6 @@ internal fun SettingsScreen(
     val accentText = MaterialTheme.colorScheme.primary
     var selectedSettingsPage by remember { mutableStateOf<String?>(null) }
     val generalPrefs = remember { ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE) }
-    var specialDateLabel by remember { mutableStateOf(generalPrefs.getString("special_date_label", "") ?: "") }
-    var specialDate by remember { mutableStateOf(generalPrefs.getString("special_date", "")?.let { displayHaliMeoDate(it) } ?: "") }
-    var specialDates by remember { mutableStateOf(readHaliMeoSpecialDates(generalPrefs)) }
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) {
-            val parsed = parseHaliMeoDate(specialDate)
-            if (parsed != null && specialDateLabel.isNotBlank()) scheduleSpecialDateReminder(ctx, specialDateLabel.trim(), parsed)
-        }
-    }
-
     val settingsScrollState = rememberScrollState()
     BackHandler(enabled = selectedSettingsPage != null) { selectedSettingsPage = null }
     LaunchedEffect(selectedSettingsPage) { settingsScrollState.scrollTo(0) }
@@ -332,123 +322,30 @@ internal fun SettingsScreen(
             generalPrefs = generalPrefs
         )
 
-                if (selectedSettingsPage == null || selectedSettingsPage == "date") {
-        val dateCardInteraction = remember { MutableInteractionSource() }
-        Card(
-            modifier = Modifier.fillMaxWidth()
-                .haliMeoPressScale(dateCardInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsDatePress")
-                
-                
-                .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
-                .clip(RoundedCornerShape(28.dp))
-                .then(settingsLoginGlassSurface(28.dp))
-                .clickable(interactionSource = dateCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "date" }
-                .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
-                ,
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SettingsSpecialDatesSection(
+            context = ctx,
+            generalPrefs = generalPrefs,
+            visuals = visuals,
+            selectedPage = selectedSettingsPage,
+            onSelectPage = { selectedSettingsPage = "date" },
+            glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
+            reduceAnimations = reduceAnimationsState.value
+        )
+
+        SettingsSyncSection(
+            repo = repo,
+            activity = activity,
+            context = ctx,
+            pendingSyncCount = pendingSyncCount,
+            sharedState = sharedState,
+            visuals = visuals,
+            selectedPage = selectedSettingsPage,
+            onSelectPage = { selectedSettingsPage = "sync" },
+            glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
+            reduceAnimations = reduceAnimationsState.value
+        )
+
                 if (selectedSettingsPage == null) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingsCategoryIcon(Icons.Default.Event, Color(0xFFE4779C))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("DATA SPECIALE", color = accentText, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                        if (selectedSettingsPage == null) Text("Date importanti e promemoria", color = secondaryText, style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Date speciali", tint = accentText)
-                }
-                }
-                if (selectedSettingsPage == "date") {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SettingsPageLead(Icons.Default.Event, "Date da ricordare", "Raccogli le ricorrenze importanti e ricevi un promemoria locale nel giorno scelto.")
-                Text("Tenete a portata di mano una data importante", color = primaryText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                OutlinedTextField(value = specialDateLabel, onValueChange = { specialDateLabel = it }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), singleLine = true, label = { Text("Nome (es. compleanno)") },
-                        colors = visuals.textFieldColors)
-                OutlinedTextField(value = specialDate, onValueChange = { specialDate = it.take(10) }, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(visuals.surfaceColor, RoundedCornerShape(18.dp)), singleLine = true, shape = RoundedCornerShape(22.dp), label = { Text("Data (gg/mm/aa)") }, placeholder = { Text("26/12/26") },
-                        colors = visuals.textFieldColors)
-                Button(onClick = {
-                    val parsed = parseHaliMeoDate(specialDate)
-                    if (specialDateLabel.isNotBlank() && parsed != null) {
-                        val item = HaliMeoSpecialDate(specialDateLabel.trim(), parsed.toString())
-                        specialDates = (specialDates.filterNot { it.label.equals(item.label, true) && it.date == item.date } + item).sortedBy { it.date }
-                        val prefs = ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
-                        saveHaliMeoSpecialDates(prefs, specialDates); prefs.edit().putString("special_date_label", item.label).putString("special_date", item.date).apply()
-                        if (ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) else scheduleSpecialDateReminder(ctx, item.label, parsed)
-                        specialDateLabel = ""; specialDate = ""; Toast.makeText(ctx, "Data speciale aggiunta", Toast.LENGTH_SHORT).show()
-                    } else Toast.makeText(ctx, "Inserisci un nome e una data valida", Toast.LENGTH_SHORT).show()
-                }, modifier = Modifier.fillMaxWidth()) { Text("Aggiungi data") }
-                if (specialDates.isNotEmpty()) {
-                    Text("Le tue date", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    specialDates.forEach { item -> Surface(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)), shape = RoundedCornerShape(16.dp), color = visuals.strongSurfaceColor, border = androidx.compose.foundation.BorderStroke(1.dp, visuals.edgeColor)) {
-                        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { Text(item.label, color = primaryText, fontWeight = FontWeight.SemiBold); Text(displayHaliMeoDate(item.date), color = secondaryText, style = MaterialTheme.typography.bodySmall) }
-                            IconButton(onClick = { specialDates = specialDates.filterNot { it == item }; val prefs = ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE); saveHaliMeoSpecialDates(prefs, specialDates); val next = specialDates.firstOrNull(); prefs.edit().putString("special_date_label", next?.label.orEmpty()).putString("special_date", next?.date.orEmpty()).apply(); Toast.makeText(ctx, "Data speciale eliminata", Toast.LENGTH_SHORT).show() }) { Icon(Icons.Default.DeleteOutline, contentDescription = "Elimina ${item.label}", tint = MaterialTheme.colorScheme.error) }
-                        }
-                    } }
-                }
-                Text("Promemoria locale alle 09:00 nel giorno scelto, se le notifiche sono abilitate.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-        }
-
-        }
-
-        if (selectedSettingsPage == null || selectedSettingsPage == "sync") {
-        val syncCardInteraction = remember { MutableInteractionSource() }
-        Card(
-            modifier = Modifier.fillMaxWidth()
-                .haliMeoPressScale(syncCardInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsSyncPress")
-                
-                
-                .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
-                .clip(RoundedCornerShape(28.dp))
-                .then(settingsLoginGlassSurface(28.dp))
-                .clickable(interactionSource = syncCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "sync" }
-                .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
-                ,
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (selectedSettingsPage == null) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingsCategoryIcon(Icons.Default.CloudSync, Color(0xFF27A99A))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("SINCRONIZZAZIONE", color = accentText, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                        if (selectedSettingsPage == null) Text("Backup e stato dei tuoi ricordi", color = secondaryText, style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Sincronizzazione", tint = accentText)
-                }
-                }
-                if (selectedSettingsPage == "sync") {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SettingsPageLead(Icons.Default.CloudSync, "Stato dei ricordi", "Controlla gli elementi in attesa e avvia la sincronizzazione quando vuoi.")
-                SettingsSyncSummary(
-                    pendingSyncCount = pendingSyncCount,
-                    lastSyncAt = lastSyncAt,
-                    primaryText = primaryText,
-                    secondaryText = secondaryText
-                )
-                SettingsSyncActions(
-                    repo = repo,
-                    activity = activity,
-                    context = ctx,
-                    accentText = accentText,
-                    onSyncSuccess = { syncedAt ->
-                        ctx.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
-                            .edit().putLong("last_sync_at", syncedAt).apply()
-                        lastSyncAtState.value = syncedAt
-                    }
-                )
-                }
-            }
-        }
-
-        }
-
-        if (selectedSettingsPage == null) {
             val appInfoInteraction = remember { MutableInteractionSource() }
             Card(
                 modifier = Modifier.fillMaxWidth()
