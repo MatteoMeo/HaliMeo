@@ -1,6 +1,5 @@
 package it.halimeo.app.data
 
-)
 
 const val REMOTE_PHOTO_PREFIX = "remote://"
 
@@ -16,5 +15,3 @@ data class DiaryEntryDto(
 
 fun DiaryEntry.toDto() = DiaryEntryDto(id,title,body,category,memoryDate,createdAt,updatedAt,deletedAt,photoUpdatedAt,photoDeletedAt,ownerId)
 fun DiaryEntryDto.toEntity() = DiaryEntry(id,title,body,category,memoryDate,createdAt,updatedAt,deletedAt,"SYNCED",null,photoUpdatedAt,photoDeletedAt,"PENDING",ownerId=ownerId)
-
-@Entity(

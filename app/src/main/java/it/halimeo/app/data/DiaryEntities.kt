@@ -27,6 +27,9 @@ data class DiaryEntry(
     @ColumnInfo(defaultValue = "''") val ownerId: String = "",
     // Retained as a legacy Room column so existing databases upgrade without a destructive migration.
     @ColumnInfo(defaultValue = "0") val isFavorite: Boolean = false
+)
+
+@Entity(
     tableName = "pending_social_actions",
     indices = [
         Index(value = ["entryId"]),
