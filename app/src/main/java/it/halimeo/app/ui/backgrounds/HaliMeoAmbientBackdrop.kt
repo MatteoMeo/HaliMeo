@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import it.halimeo.app.decodeScaledBitmap
+import it.halimeo.app.feature.auth.haliMeoAuthBackdrop
 
 internal data class HaliMeoAtmosphere(
     val primary: Color,
@@ -144,7 +145,12 @@ internal fun HaliMeoAmbientBackdrop(
             1f to Color.Transparent
         )
     }
-    Box(modifier = modifier.clipToBounds().background(customBase)) {
+    Box(
+        modifier = modifier.clipToBounds().background(
+            if (backgroundChoice == "photo") customBase
+            else haliMeoAuthBackdrop(backgroundChoice, reduceAnimations, dark)
+        )
+    ) {
         if (backgroundImage != null && backgroundChoice == "photo") {
             val brightness = brightnessAdjustment.coerceIn(0f, 100f)
             val brightnessScale = if (brightness <= 50f) brightness / 50f else (100f - brightness) / 50f
@@ -171,27 +177,6 @@ internal fun HaliMeoAmbientBackdrop(
             val overlayColor = if (useDarkOverlay) Color.Black else Color.White
             val effectiveOverlay = if (dark) maxOf(overlayStrength, 0.68f) else maxOf(overlayStrength, 0.58f)
             Box(Modifier.fillMaxSize().background(overlayColor.copy(alpha = effectiveOverlay)))
-        } else if (haliMeoAtmosphere(backgroundChoice) != null) {
-            val atmosphere = haliMeoAnimatedAtmosphere(backgroundChoice, reduceAnimations)!!
-            val atmosphereBrush = remember(atmosphere, dark) {
-                val lightTop = atmosphere.primary.copy(alpha = 0.075f).compositeOver(Color(0xFFF7F3FC))
-                val lightBottom = atmosphere.secondary.copy(alpha = 0.095f).compositeOver(Color(0xFFECE8F5))
-                if (dark) Brush.verticalGradient(
-                    0.0f to atmosphere.top,
-                    0.52f to atmosphere.top.copy(red = (atmosphere.top.red * 0.72f + atmosphere.primary.red * 0.28f).coerceIn(0f, 1f), green = (atmosphere.top.green * 0.72f + atmosphere.primary.green * 0.28f).coerceIn(0f, 1f), blue = (atmosphere.top.blue * 0.72f + atmosphere.primary.blue * 0.28f).coerceIn(0f, 1f)),
-                    1.0f to atmosphere.bottom
-                ) else Brush.verticalGradient(listOf(lightTop, atmosphere.primary.copy(alpha = 0.045f).compositeOver(Color(0xFFF2EEF8)), lightBottom))
-            }
-            Box(Modifier.fillMaxSize().background(atmosphereBrush))
-        } else if (backgroundChoice == "default") {
-            val defaultBrush = remember(customBase, dark) {
-                Brush.verticalGradient(
-                    0.0f to customBase.copy(red = (customBase.red + 0.035f).coerceAtMost(1f), green = (customBase.green + 0.035f).coerceAtMost(1f), blue = (customBase.blue + 0.035f).coerceAtMost(1f)),
-                    0.48f to customBase.copy(red = (customBase.red + 0.012f).coerceAtMost(1f), green = (customBase.green + 0.012f).coerceAtMost(1f), blue = (customBase.blue + 0.012f).coerceAtMost(1f)),
-                    1.0f to if (dark) Color(0xFF05070C) else Color(0xFFECE8F5)
-                )
-            }
-            Box(Modifier.fillMaxSize().background(defaultBrush))
         }
         // Stronger but still soft ambient bloom. The slider now has a clearly
         // perceptible full-range response instead of topping out at a faint tint.

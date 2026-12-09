@@ -715,7 +715,7 @@ internal fun SettingsScreen(
                 .background(Brush.verticalGradient(listOf(Color(0xFF647895).copy(alpha = 0.30f), Color(0xFF3B506F).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.64f))))
                 .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.045f), Color.Transparent, settingsAccent.copy(alpha = 0.035f))))
                 .clickable(interactionSource = invitesCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "invites" }
-                .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
+                .border(1.dp, Color(0xFFC3D0E7).copy(alpha = 0.24f), RoundedCornerShape(28.dp))
                 ,
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = Color.Transparent)
@@ -840,7 +840,8 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF7F93B3).copy(alpha = 0.25f), Color(0xFF465B7A).copy(alpha = 0.42f), Color(0xFF1C2940).copy(alpha = 0.62f))))
+                .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.055f), Color.Transparent, settingsAccent.copy(alpha = 0.045f))))
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 
                 .clickable(interactionSource = appearanceCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appearance" },
@@ -916,13 +917,7 @@ internal fun SettingsScreen(
                 Box(
                     Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(26.dp))
                         .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    activeAtmosphere?.top ?: MaterialTheme.colorScheme.background,
-                                    activeAtmosphere?.primary?.copy(alpha = 0.52f) ?: MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
-                                    activeAtmosphere?.bottom ?: MaterialTheme.colorScheme.surface
-                                )
-                            )
+                            it.halimeo.app.feature.auth.haliMeoAuthBackdrop(backgroundColor, reduceAnimationsState.value, visuals.dark)
                         )
                         .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), RoundedCornerShape(26.dp))
                 ) {
@@ -947,11 +942,16 @@ internal fun SettingsScreen(
                         }
                     }
                 }
-                Text("Luce ambientale", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text("Una luce controllata mantiene lo sfondo profondo e rende leggibili riflessi e bordi del vetro.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Atmosfera e profondità", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text("Regola quanto la luce colorata emerge dietro le superfici satin.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text("${(ambientLightState.floatValue * 100).toInt()}%", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                }
                 var ambientIntensity by remember { mutableFloatStateOf(ambientLightState.floatValue) }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("Discreta", color = secondaryText, style = MaterialTheme.typography.labelSmall)
+                    Text("Soffice", color = secondaryText, style = MaterialTheme.typography.labelSmall)
                     Slider(
                         value = ambientIntensity,
                         onValueChange = {
@@ -963,7 +963,8 @@ internal fun SettingsScreen(
                                 .edit().putFloat("ambient_light_intensity", ambientIntensity).apply()
                         },
                         valueRange = 0f..1f,
-                        modifier = Modifier.weight(1f).height(34.dp),
+                        steps = 8,
+                        modifier = Modifier.weight(1f).height(40.dp),
                         colors = SliderDefaults.colors(
                             thumbColor = MaterialTheme.colorScheme.primary,
                             activeTrackColor = MaterialTheme.colorScheme.primary,
@@ -972,7 +973,7 @@ internal fun SettingsScreen(
                             inactiveTickColor = Color.Transparent
                         )
                     )
-                    Text("Intensa", color = secondaryText, style = MaterialTheme.typography.labelSmall)
+                    Text("Avvolgente", color = secondaryText, style = MaterialTheme.typography.labelSmall)
                 }
                 Text("Atmosfere", color = primaryText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text("Sfondi scuri e sfumature morbide, progettati per far emergere le schede traslucide.", color = secondaryText, style = MaterialTheme.typography.bodySmall)
