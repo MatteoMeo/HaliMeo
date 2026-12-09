@@ -105,8 +105,6 @@ internal fun DiaryScreen(
     var albumDetail by socialDialogs.albumDetail
     var albumDetailBusy by socialDialogs.albumDetailBusy
     val storyState = remember { DiaryStoryInteractionState() }
-    var storyIndex by storyState.storyIndex
-    var coverPickerTarget by storyState.coverPickerTarget
     val coverPrefsContext = LocalContext.current
     val highlightCoverOverrides = remember {
         androidx.compose.runtime.mutableStateMapOf<String, String>().apply {

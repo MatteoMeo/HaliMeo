@@ -133,7 +133,6 @@ internal fun DiaryStoryOverlays(
     // Long-press a Highlight to choose a different cover from the photos already in the diary.
     if (coverPickerTarget != null) {
         val targetId = coverPickerTarget!!
-        val target = photoHighlights.firstOrNull { it.id == targetId }
         AlertDialog(
             onDismissRequest = { coverPickerTarget = null },
             shape = RoundedCornerShape(28.dp),
