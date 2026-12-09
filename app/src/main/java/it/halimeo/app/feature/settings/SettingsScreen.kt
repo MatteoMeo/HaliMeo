@@ -6,6 +6,9 @@ import it.halimeo.app.R
 import it.halimeo.app.decodeScaledBitmap
 import it.halimeo.app.scheduleSpecialDateReminder
 import it.halimeo.app.haliMeoPressScale
+import it.halimeo.app.frostedEdgeColor
+import it.halimeo.app.frostedSurfaceColor
+import it.halimeo.app.frostedSurfaceStrongColor
 
 import it.halimeo.app.feature.auth.requestGoogleCredential
 import it.halimeo.app.core.platform.applyLauncherIcon

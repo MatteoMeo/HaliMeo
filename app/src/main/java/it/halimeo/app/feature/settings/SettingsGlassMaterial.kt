@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import it.halimeo.app.frostedSurfaceColor
+import it.halimeo.app.frostedEdgeColor
 
 /** Theme-aware neutral satin glass: the page backdrop supplies its perceived colour. */
 @Composable
