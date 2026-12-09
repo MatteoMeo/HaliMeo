@@ -159,9 +159,9 @@ internal fun SettingsScreen(
         HazeBlurStyle {
             // Keep the backdrop blur while avoiding a nearly opaque tint over it.
             // This reduces compositing overhead without removing the glass effect.
-            backgroundColor(Color(0xFF26344B).copy(alpha = 0.22f))
+            backgroundColor(frostedSurfaceColor())
             colorEffects(listOf(HazeColorEffect.tint(settingsAccent.copy(alpha = 0.045f))))
-            fallbackColorEffect(HazeColorEffect.tint(Color(0xFF202C42).copy(alpha = 0.34f)))
+            fallbackColorEffect(HazeColorEffect.tint(frostedSurfaceStrongColor()))
         }
     }
 
@@ -352,15 +352,9 @@ internal fun SettingsScreen(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(30.dp))
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                Color(0xFF536681).copy(alpha = 0.42f),
-                                Color(0xFF344762).copy(alpha = 0.56f),
-                                Color(0xFF202B40).copy(alpha = 0.68f)
-                            )
-                        )
+                        settingsGlassBrush()
                     )
-                    .border(1.dp, Color(0xFFCAD7EA).copy(alpha = 0.16f), RoundedCornerShape(30.dp))
+                    .border(1.dp, frostedEdgeColor().copy(alpha = 0.34f), RoundedCornerShape(30.dp))
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
@@ -400,9 +394,9 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF303B50).copy(alpha = 0.20f), Color(0xFF252F42).copy(alpha = 0.29f), Color(0xFF1D2739).copy(alpha = 0.40f))))
+                .background(settingsGlassBrush())
                 .clickable(interactionSource = profileCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "profile" }
-                .border(1.dp, Color(0xFFC3D0E7).copy(alpha = 0.24f), RoundedCornerShape(28.dp))
+                .border(1.dp, frostedEdgeColor().copy(alpha = 0.42f), RoundedCornerShape(28.dp))
                 ,
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = Color.Transparent)
@@ -426,15 +420,9 @@ internal fun SettingsScreen(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(30.dp))
                         .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color(0xFF647695).copy(alpha = 0.16f),
-                                    Color(0xFF40516E).copy(alpha = 0.10f),
-                                    Color(0xFF26344B).copy(alpha = 0.24f)
-                                )
-                            )
+                            settingsGlassBrush()
                         )
-                        .border(1.dp, Color(0xFFC3D0E7).copy(alpha = 0.14f), RoundedCornerShape(30.dp))
+                        .border(1.dp, frostedEdgeColor().copy(alpha = 0.30f), RoundedCornerShape(30.dp))
                         .padding(horizontal = 18.dp, vertical = 22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -714,7 +702,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF647895).copy(alpha = 0.30f), Color(0xFF3B506F).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.64f))))
+                .background(settingsGlassBrush())
                 .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.045f), Color.Transparent, settingsAccent.copy(alpha = 0.035f))))
                 .clickable(interactionSource = invitesCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "invites" }
                 .border(1.dp, Color(0xFFC3D0E7).copy(alpha = 0.24f), RoundedCornerShape(28.dp))
@@ -843,9 +831,9 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF7F93B3).copy(alpha = 0.25f), Color(0xFF465B7A).copy(alpha = 0.42f), Color(0xFF1C2940).copy(alpha = 0.62f))))
+                .background(settingsGlassBrush())
                 .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.055f), Color.Transparent, settingsAccent.copy(alpha = 0.045f))))
-                .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
+                .border(1.dp, frostedEdgeColor().copy(alpha = 0.38f), RoundedCornerShape(28.dp))
                 
                 .clickable(interactionSource = appearanceCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appearance" },
             shape = RoundedCornerShape(28.dp),
@@ -903,7 +891,7 @@ internal fun SettingsScreen(
                             Color(0xFF435673).copy(alpha = 0.20f),
                             Color(0xFF26364F).copy(alpha = 0.30f)
                         )))
-                        .border(1.dp, Color(0xFFC3D0E7).copy(alpha = 0.18f), RoundedCornerShape(22.dp))
+                        .border(1.dp, frostedEdgeColor().copy(alpha = 0.34f), RoundedCornerShape(22.dp))
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -933,7 +921,7 @@ internal fun SettingsScreen(
                         Text("ANTEPRIMA DEL VOSTRO SPAZIO", color = Color.White.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.1.sp, fontWeight = FontWeight.Bold)
                         Row(
                             Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(19.dp))
-                                .background(Brush.verticalGradient(listOf(Color(0xFFB8C9E4).copy(alpha = 0.22f), Color(0xFF7086A8).copy(alpha = 0.26f), Color(0xFF263A57).copy(alpha = 0.38f))))
+                                .background(settingsGlassBrush())
                                 .border(1.dp, Color(0xFFD8E5F8).copy(alpha = 0.34f), RoundedCornerShape(19.dp))
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -1331,7 +1319,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
+                .background(settingsGlassBrush())
                 .clickable(interactionSource = dateCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "date" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -1394,7 +1382,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
+                .background(settingsGlassBrush())
                 .clickable(interactionSource = syncCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "sync" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -1445,7 +1433,7 @@ internal fun SettingsScreen(
                     .haliMeoPressScale(appInfoInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsAppInfoPress")
                     .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
+                    .background(settingsGlassBrush())
                     .clickable(interactionSource = appInfoInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appInfo" }
                     .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp)),
                 shape = RoundedCornerShape(28.dp),
@@ -1476,7 +1464,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
+                .background(settingsGlassBrush())
                 .clickable { if (developerUnlocked) selectedSettingsPage = "developer" else { showDeveloperPinDialog = true; developerPin = ""; developerPinError = false } }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,

@@ -76,8 +76,8 @@ internal fun SettingsRouteHeader(
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp)
             .clip(shape)
-            .background(Brush.linearGradient(listOf(Color(0xFF7186A8).copy(alpha = 0.26f), Color(0xFF3B506F).copy(alpha = 0.40f), Color(0xFF202F49).copy(alpha = 0.56f))))
-            .border(1.dp, Color(0xFFC3D0E7).copy(alpha = 0.22f), shape)
+            .background(settingsGlassBrush())
+            .border(1.dp, frostedEdgeColor().copy(alpha = 0.42f), shape)
             .padding(horizontal = 7.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp)
@@ -89,8 +89,8 @@ internal fun SettingsRouteHeader(
         }
         Box(
             Modifier.size(42.dp).clip(CircleShape)
-                .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.28f), accent.copy(alpha = 0.10f))))
-                .border(1.dp, accent.copy(alpha = 0.32f), CircleShape),
+                .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.06f))))
+                .border(1.dp, frostedEdgeColor().copy(alpha = 0.38f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(21.dp))
