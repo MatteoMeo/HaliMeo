@@ -138,8 +138,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
-          test -n "$APK"
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "::error::APK Release non trovato in app/build/outputs/apk/release. La pubblicazione viene annullata."
+            exit 1
+          fi
+          echo "APK Release selezionato: $APK"
+          ls -lh "$APK"
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
           if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT/build-tools" ]; then
             echo "::error::Android SDK/build-tools non trovato."
@@ -150,8 +155,8 @@ jobs:
             echo "::error::apksigner non trovato negli Android Build Tools."
             exit 1
           fi
-          # Firma esplicitamente l’APK con la chiave persistente: Gradle può usare una
-          # debug.keystore diversa da quella generata/restaurata in questo workflow.
+          # Firma l’APK Release ottimizzato con la chiave persistente Alpha.
+          # Non pubblicare mai l’APK Debug: non applica R8 né lo shrinking delle risorse.
           SIGNED_APK="${APK%.apk}-alpha-signed.apk"
           "$APKSIGNER" sign --ks "$HALIMEO_SIGNING_KEYSTORE_PATH" \
             --ks-key-alias halimeo-alpha \
