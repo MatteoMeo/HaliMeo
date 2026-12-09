@@ -18,23 +18,24 @@ internal class SocialRepository(
     private val appContext = context.applicationContext
 
     suspend fun replayPendingActions(auth: String, accountId: String) {
-// Replay queued likes and comments only after their diary entry is confirmed on the server.
-dao.assignLegacySocialActions(accountId)
-val socialActions = dao.pendingSocialActions(accountId)
-for (action in socialActions) {
-    val entry = dao.get(action.entryId)
-    if (entry == null || entry.deletedAt != null || entry.syncState != "SYNCED") continue
-    val sent = runCatching {
-        when (action.type) {
-            "LIKE" -> api.likeEntry(auth, action.entryId)
-            "UNLIKE" -> api.unlikeEntry(auth, action.entryId)
-            "COMMENT" -> api.addComment(auth, action.entryId, SocialCommentRequest(action.payload, action.id))
-            "DELETE_COMMENT" -> api.deleteComment(auth, action.payload)
-            else -> emptyMap<String, Any>()
-        }
-    }.isSuccess
-    if (sent) dao.deleteSocialAction(action.id)
-}
+        val api = ApiClient.api
+    // Replay queued likes and comments only after their diary entry is confirmed on the server.
+    dao.assignLegacySocialActions(accountId)
+    val socialActions = dao.pendingSocialActions(accountId)
+    for (action in socialActions) {
+        val entry = dao.get(action.entryId)
+        if (entry == null || entry.deletedAt != null || entry.syncState != "SYNCED") continue
+        val sent = runCatching {
+            when (action.type) {
+                "LIKE" -> api.likeEntry(auth, action.entryId)
+                "UNLIKE" -> api.unlikeEntry(auth, action.entryId)
+                "COMMENT" -> api.addComment(auth, action.entryId, SocialCommentRequest(action.payload, action.id))
+                "DELETE_COMMENT" -> api.deleteComment(auth, action.payload)
+                else -> emptyMap<String, Any>()
+            }
+        }.isSuccess
+        if (sent) dao.deleteSocialAction(action.id)
+    }
     }
 
     private suspend fun authorizedHeader(): String {
