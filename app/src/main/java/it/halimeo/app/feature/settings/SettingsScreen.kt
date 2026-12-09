@@ -113,12 +113,7 @@ internal fun SettingsScreen(
     val pendingSyncCount = remember(diaryEntries) { diaryEntries.count { it.syncState != "SYNCED" || it.photoSyncState != "SYNCED" } }
     val lastSyncAt by lastSyncAtState
     var isOwner by remember { mutableStateOf<Boolean?>(null) }
-    var developerUnlocked by remember { mutableStateOf(false) }
-    var showDeveloperPinDialog by remember { mutableStateOf(false) }
-    var developerPin by remember { mutableStateOf("") }
-    var developerPinError by remember { mutableStateOf(false) }
-    var serverBusy by remember { mutableStateOf(false) }
-    var developerStatus by remember { mutableStateOf("") }
+    val developerState = remember { SettingsDeveloperState() }
 
     LaunchedEffect(Unit) {
         val token = session.token()
@@ -376,109 +371,22 @@ internal fun SettingsScreen(
             }
         }
 
-        if (isOwner == true && (selectedSettingsPage == null || selectedSettingsPage == "developer")) {
-        Card(
-            modifier = Modifier.fillMaxWidth()
-                
-                
-                .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
-                .clip(RoundedCornerShape(28.dp))
-                .then(settingsLoginGlassSurface(28.dp))
-                .clickable { if (developerUnlocked) selectedSettingsPage = "developer" else { showDeveloperPinDialog = true; developerPin = ""; developerPinError = false } }
-                .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
-                ,
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)) {
-                        SettingsCategoryIcon(if (developerUnlocked) Icons.Default.Code else Icons.Default.Lock, Color(0xFF4DA879))
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("OPZIONI SVILUPPATORE", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        Text(if (developerUnlocked && selectedSettingsPage == "developer") "Pannello sviluppatore" else if (developerUnlocked) "Strumenti avanzati sbloccati" else "Strumenti avanzati e configurazione server", color = secondaryText, style = MaterialTheme.typography.bodySmall)
-                    }
-                    Icon(if (developerUnlocked) Icons.AutoMirrored.Filled.ArrowForward else Icons.Default.Lock, contentDescription = null, tint = accentText)
-                }
-                if (developerUnlocked && selectedSettingsPage == "developer") {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SettingsPageLead(Icons.Default.Terminal, "Diagnostica avanzata", "Strumenti riservati per verificare la sincronizzazione e raccogliere informazioni tecniche.")
-                        Text("SERVER API", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        Text("Server predefinito: ${ApiClient.baseUrl()}", color = secondaryText, style = MaterialTheme.typography.bodySmall)
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
-                        Text("STRUMENTI", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        OutlinedButton(
-                            onClick = {
-                                serverBusy = true
-                                activity.lifecycleScope.launch {
-                                    runCatching { repo.syncNow() }
-                                        .onSuccess { developerStatus = "Richiesta di sincronizzazione completata." }
-                                        .onFailure { developerStatus = "Sincronizzazione non riuscita: ${it.message ?: "errore"}" }
-                                    serverBusy = false
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = !serverBusy,
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Icon(Icons.Default.Sync, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Forza sincronizzazione")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                val report = "HaliMeo ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\nPackage: ${BuildConfig.APPLICATION_ID}\nServer: ${ApiClient.baseUrl()}\nRicordi locali: ${diaryEntries.size}\nIn attesa di sync: $pendingSyncCount"
-                                ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Diagnostica HaliMeo", report))
-                                Toast.makeText(ctx, "Diagnostica copiata", Toast.LENGTH_SHORT).show()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Copia diagnostica")
-                        }
-                    }
-                }
-            }
-        }
+        SettingsDeveloperSection(
+            state = developerState,
+            isOwner = isOwner,
+            selectedPage = selectedSettingsPage,
+            onSelectPage = { selectedSettingsPage = "developer" },
+            repo = repo,
+            session = session,
+            activity = activity,
+            context = ctx,
+            visuals = visuals,
+            glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
+            diaryEntriesCount = diaryEntries.size,
+            pendingSyncCount = pendingSyncCount
+        )
 
-        }
-
-        }
         
-        if (showDeveloperPinDialog) {
-            DeveloperPinDialog(
-                pin = developerPin,
-                onPinChange = {
-                    developerPin = it.filter(Char::isDigit).take(4)
-                    developerPinError = false
-                },
-                hasError = developerPinError,
-                popupSurfaceColor = visuals.popupSurfaceColor,
-                textFieldColors = visuals.textFieldColors,
-                onDismiss = {
-                    showDeveloperPinDialog = false
-                    developerPin = ""
-                },
-                onUnlock = {
-                    if (developerPin == "0802") {
-                        developerUnlocked = true
-                        selectedSettingsPage = "developer"
-                        showDeveloperPinDialog = false
-                        developerPin = ""
-                    } else {
-                        developerPinError = true
-                    }
-                }
-            )
-        }
-
     }
 }
 
