@@ -170,6 +170,36 @@ internal fun SettingsScreen(
         }
     }
 
+    fun settingsLoginGlassSurface(radius: androidx.compose.ui.unit.Dp): Modifier =
+        Modifier
+            .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color(0xFF536681).copy(alpha = 0.34f),
+                        Color(0xFF344762).copy(alpha = 0.48f),
+                        Color(0xFF202F49).copy(alpha = 0.62f)
+                    )
+                )
+            )
+            .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(radius))
+            .drawPrismalGlass(
+                backdrop = settingsPrismalBackdrop,
+                shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(radius) },
+                effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
+                onDrawSurface = {
+                    drawRect(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color(0xFF9AA8C5).copy(alpha = 0.018f),
+                                settingsAccent.copy(alpha = 0.045f),
+                                Color(0xFF1D2A40).copy(alpha = 0.40f)
+                            )
+                        )
+                    )
+                }
+            )
+
     val primaryText = MaterialTheme.colorScheme.onSurface
     val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
     val accentText = MaterialTheme.colorScheme.primary
@@ -399,7 +429,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(settingsGlassBrush())
+                .then(settingsLoginGlassSurface(28.dp))
                 .clickable(interactionSource = profileCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "profile" }
                 .border(1.dp, frostedEdgeColor().copy(alpha = 0.42f), RoundedCornerShape(28.dp))
                 ,
@@ -707,7 +737,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(settingsGlassBrush())
+                .then(settingsLoginGlassSurface(28.dp))
                 .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.045f), Color.Transparent, settingsAccent.copy(alpha = 0.035f))))
                 .clickable(interactionSource = invitesCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "invites" }
                 .border(1.dp, Color(0xFFC3D0E7).copy(alpha = 0.24f), RoundedCornerShape(28.dp))
@@ -836,7 +866,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(settingsGlassBrush())
+                .then(settingsLoginGlassSurface(28.dp))
                 .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.055f), Color.Transparent, settingsAccent.copy(alpha = 0.045f))))
                 .border(1.dp, frostedEdgeColor().copy(alpha = 0.38f), RoundedCornerShape(28.dp))
                 
@@ -926,7 +956,7 @@ internal fun SettingsScreen(
                         Text("ANTEPRIMA DEL VOSTRO SPAZIO", color = Color.White.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.1.sp, fontWeight = FontWeight.Bold)
                         Row(
                             Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(19.dp))
-                                .background(settingsGlassBrush())
+                                .then(settingsLoginGlassSurface(28.dp))
                                 .border(1.dp, Color(0xFFD8E5F8).copy(alpha = 0.34f), RoundedCornerShape(19.dp))
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -1324,7 +1354,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(settingsGlassBrush())
+                .then(settingsLoginGlassSurface(28.dp))
                 .clickable(interactionSource = dateCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "date" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -1387,7 +1417,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(settingsGlassBrush())
+                .then(settingsLoginGlassSurface(28.dp))
                 .clickable(interactionSource = syncCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "sync" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -1438,7 +1468,7 @@ internal fun SettingsScreen(
                     .haliMeoPressScale(appInfoInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsAppInfoPress")
                     .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                     .clip(RoundedCornerShape(28.dp))
-                    .background(settingsGlassBrush())
+                    .then(settingsLoginGlassSurface(28.dp))
                     .clickable(interactionSource = appInfoInteraction, indication = LocalIndication.current) { selectedSettingsPage = "appInfo" }
                     .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp)),
                 shape = RoundedCornerShape(28.dp),
@@ -1469,7 +1499,7 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(settingsGlassBrush())
+                .then(settingsLoginGlassSurface(28.dp))
                 .clickable { if (developerUnlocked) selectedSettingsPage = "developer" else { showDeveloperPinDialog = true; developerPin = ""; developerPinError = false } }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
