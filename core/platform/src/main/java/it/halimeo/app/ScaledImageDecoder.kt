@@ -25,11 +25,11 @@ private val scaledBitmapCache = object : LruCache<String, Bitmap>(
  * Decode user images away from the UI thread, downsample before display, and reuse recent
  * decodes to avoid repeated content-provider IO and bitmap allocations when cards are reopened.
  */
-internal fun trimScaledBitmapCache() {
+fun trimScaledBitmapCache() {
     scaledBitmapCache.evictAll()
 }
 
-internal suspend fun decodeScaledBitmap(
+suspend fun decodeScaledBitmap(
     context: Context,
     uriString: String,
     maxDimension: Int
@@ -84,7 +84,7 @@ private fun applyExifOrientation(bitmap: Bitmap, orientation: Int): Bitmap {
 /**
  * Decode a local photo and apply its EXIF orientation without mutating the shared cached bitmap.
  */
-internal suspend fun decodeMemoryPhoto(context: Context, uri: String, maxDimension: Int): Bitmap? {
+suspend fun decodeMemoryPhoto(context: Context, uri: String, maxDimension: Int): Bitmap? {
     val decoded = decodeScaledBitmap(context, uri, maxDimension) ?: return null
     val orientation = runCatching {
         context.contentResolver.openInputStream(Uri.parse(uri))?.use { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
@@ -98,7 +98,7 @@ internal suspend fun decodeMemoryPhoto(context: Context, uri: String, maxDimensi
  * so scrolling back to a recently seen post does not trigger another network request.
  * No image bytes are written to persistent storage.
  */
-internal suspend fun decodeRemoteScaledBitmap(
+suspend fun decodeRemoteScaledBitmap(
     cacheKey: String,
     maxDimension: Int,
     loadBytes: suspend () -> ByteArray?

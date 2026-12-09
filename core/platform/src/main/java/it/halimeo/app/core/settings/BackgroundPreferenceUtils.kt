@@ -1,6 +1,6 @@
 package it.halimeo.app.core.settings
 
-internal fun readBackgroundBrightness(prefs: android.content.SharedPreferences): Float {
+fun readBackgroundBrightness(prefs: android.content.SharedPreferences): Float {
     if (prefs.contains("background_brightness_percent")) {
         return prefs.getFloat("background_brightness_percent", 50f).coerceIn(0f, 100f)
     }

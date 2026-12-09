@@ -1,6 +1,6 @@
 package it.halimeo.app.core.platform
 
-internal fun applyLauncherIcon(context: android.content.Context, variant: String) {
+fun applyLauncherIcon(context: android.content.Context, variant: String) {
     // Alias class names come from the manifest namespace, not applicationId.
     // This matters for debug builds, whose applicationId has the ".debug" suffix.
     val aliases = linkedMapOf(
