@@ -173,16 +173,8 @@ internal fun SettingsScreen(
     fun settingsLoginGlassSurface(radius: androidx.compose.ui.unit.Dp): Modifier =
         Modifier
             .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color(0xFF536681).copy(alpha = 0.34f),
-                        Color(0xFF344762).copy(alpha = 0.48f),
-                        Color(0xFF202F49).copy(alpha = 0.62f)
-                    )
-                )
-            )
-            .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(radius))
+            .background(settingsGlassBrush())
+            .border(1.dp, settingsGlassEdgeColor(), RoundedCornerShape(radius))
             .drawPrismalGlass(
                 backdrop = settingsPrismalBackdrop,
                 shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(radius) },
@@ -191,9 +183,9 @@ internal fun SettingsScreen(
                     drawRect(
                         Brush.verticalGradient(
                             listOf(
-                                Color(0xFF9AA8C5).copy(alpha = 0.018f),
-                                settingsAccent.copy(alpha = 0.045f),
-                                Color(0xFF1D2A40).copy(alpha = 0.40f)
+                                settingsAccent.copy(alpha = 0.035f),
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.055f),
+                                Color(0xFF101722).copy(alpha = 0.28f)
                             )
                         )
                     )
