@@ -43,7 +43,7 @@ internal fun SettingsSyncSection(
     val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
     val accentText = MaterialTheme.colorScheme.primary
 
-        if (selectedPage == null || selectedPage == "sync") {
+    if (selectedPage == null || selectedPage == "sync") {
         val syncCardInteraction = remember { MutableInteractionSource() }
         Card(
             modifier = Modifier.fillMaxWidth()
