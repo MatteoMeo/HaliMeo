@@ -46,6 +46,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import it.halimeo.app.feature.settings.SettingsPageLead
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -419,6 +420,7 @@ internal fun SettingsScreen(
                 }
                 if (selectedSettingsPage == "profile") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SettingsPageLead(Icons.Default.Person, "Il tuo profilo", "Gestisci la tua identità, la foto e le informazioni associate all’account.")
                 // Profile hero: a larger portrait and clearer identity hierarchy, matching the login glass language.
                 Column(
                     Modifier.fillMaxWidth()
@@ -733,6 +735,7 @@ internal fun SettingsScreen(
                 }
                 if (selectedSettingsPage == "invites") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SettingsPageLead(Icons.Default.MarkEmailRead, "Accesso su invito", "Crea un codice privato, condividilo e controlla chi può entrare nel vostro spazio.")
                 Text("Crea un codice monouso valido 7 giorni e condividilo direttamente dal telefono.", color = secondaryText)
 
                 when (isOwner) {
@@ -861,6 +864,7 @@ internal fun SettingsScreen(
                 }
                 if (selectedSettingsPage == "appearance") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SettingsPageLead(Icons.Default.Palette, "La tua atmosfera", "Personalizza sfondo, accenti e comportamento visivo senza perdere coerenza tra le schermate.")
                 Text("PERSONALIZZA IL VETRO", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
                 Text("Un sistema visivo coerente: sfondo, luce, accenti e superfici satin.", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
                 var themeCenterTab by remember { mutableStateOf("atmosphere") }
@@ -1347,6 +1351,7 @@ internal fun SettingsScreen(
                 }
                 if (selectedSettingsPage == "date") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SettingsPageLead(Icons.Default.Event, "Date da ricordare", "Raccogli le ricorrenze importanti e ricevi un promemoria locale nel giorno scelto.")
                 Text("Tenete a portata di mano una data importante", color = primaryText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(value = specialDateLabel, onValueChange = { specialDateLabel = it }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), singleLine = true, label = { Text("Nome (es. compleanno)") },
                         colors = visuals.textFieldColors)
@@ -1409,6 +1414,7 @@ internal fun SettingsScreen(
                 }
                 if (selectedSettingsPage == "sync") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SettingsPageLead(Icons.Default.CloudSync, "Stato dei ricordi", "Controlla gli elementi in attesa e avvia la sincronizzazione quando vuoi.")
                 SettingsSyncSummary(
                     pendingSyncCount = pendingSyncCount,
                     lastSyncAt = lastSyncAt,
@@ -1494,6 +1500,7 @@ internal fun SettingsScreen(
                 }
                 if (developerUnlocked && selectedSettingsPage == "developer") {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SettingsPageLead(Icons.Default.Terminal, "Diagnostica avanzata", "Strumenti riservati per verificare la sincronizzazione e raccogliere informazioni tecniche.")
                         Text("SERVER API", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Text("Server predefinito: ${ApiClient.baseUrl()}", color = secondaryText, style = MaterialTheme.typography.bodySmall)
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
