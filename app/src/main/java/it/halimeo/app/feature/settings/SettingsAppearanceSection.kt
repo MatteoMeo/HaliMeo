@@ -3,6 +3,7 @@ package it.halimeo.app.feature.settings
 import android.content.Context
 import android.content.Intent
 import android.view.HapticFeedbackConstants
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import it.halimeo.app.R
 import it.halimeo.app.core.platform.applyLauncherIcon
 import it.halimeo.app.frostedEdgeColor
 import it.halimeo.app.haliMeoPressScale
@@ -38,6 +41,7 @@ import it.halimeo.app.ui.components.SettingsCategoryIcon
 import it.halimeo.app.ui.backgrounds.*
 import it.halimeo.app.feature.auth.haliMeoAuthBackdrop
 import java.io.File
+import kotlinx.coroutines.flow.first
 
 /**
  * Theme Center: appearance choices, accent palette, icon selection and performance controls.

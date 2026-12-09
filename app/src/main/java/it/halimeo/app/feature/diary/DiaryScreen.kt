@@ -492,7 +492,6 @@ internal fun DiaryScreen(
             }
         }
     }
-    }
     DiarySocialDialogs(
         state = socialDialogs,
         entries = entries,
