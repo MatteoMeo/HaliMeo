@@ -158,6 +158,7 @@ internal fun SettingsScreen(
     val settingsPrismalBackdrop = rememberPrismalGlassLayer()
     val settingsPrismalDensity = LocalDensity.current
     val settingsAccent = MaterialTheme.colorScheme.primary
+    val settingsSecondary = MaterialTheme.colorScheme.secondary
     val settingsGlassTint = frostedSurfaceColor()
     val settingsGlassFallback = frostedSurfaceStrongColor()
     val settingsAuthGlassStyle = remember(settingsAccent, settingsGlassTint, settingsGlassFallback) {
@@ -170,6 +171,7 @@ internal fun SettingsScreen(
         }
     }
 
+    @Composable
     fun settingsLoginGlassSurface(radius: androidx.compose.ui.unit.Dp): Modifier =
         Modifier
             .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
@@ -184,7 +186,7 @@ internal fun SettingsScreen(
                         Brush.verticalGradient(
                             listOf(
                                 settingsAccent.copy(alpha = 0.035f),
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.055f),
+                                settingsSecondary.copy(alpha = 0.055f),
                                 Color(0xFF101722).copy(alpha = 0.28f)
                             )
                         )

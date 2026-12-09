@@ -7,27 +7,36 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 
 /**
- * Theme-reactive login satin glass. The selected accent subtly colours the
- * translucent slate base, while the secondary tone adds depth without flooding it.
+ * Login-style satin glass whose actual body hue follows the selected theme.
+ * The accent is mixed into a neutral charcoal base at every depth stop, so a
+ * violet theme produces violet glass, green produces green glass, etc.
  */
 @Composable
 internal fun settingsGlassBrush(): Brush {
     val scheme = MaterialTheme.colorScheme
     val accent = scheme.primary
     val secondary = scheme.secondary
-    val top = accent.copy(alpha = 0.24f).compositeOver(Color(0xFF536681))
-    val middle = secondary.copy(alpha = 0.16f).compositeOver(
-        accent.copy(alpha = 0.18f).compositeOver(Color(0xFF344762))
+    val topBase = Color(0xFF28242F)
+    val middleBase = Color(0xFF1E1B25)
+    val bottomBase = Color(0xFF15131B)
+
+    val top = secondary.copy(alpha = 0.10f).compositeOver(
+        accent.copy(alpha = 0.36f).compositeOver(topBase)
     )
-    val bottom = accent.copy(alpha = 0.12f).compositeOver(
-        secondary.copy(alpha = 0.10f).compositeOver(Color(0xFF202F49))
+    val middle = secondary.copy(alpha = 0.12f).compositeOver(
+        accent.copy(alpha = 0.30f).compositeOver(middleBase)
     )
-    return Brush.verticalGradient(listOf(top.copy(alpha = 0.34f), middle.copy(alpha = 0.48f), bottom.copy(alpha = 0.62f)))
+    val bottom = secondary.copy(alpha = 0.08f).compositeOver(
+        accent.copy(alpha = 0.24f).compositeOver(bottomBase)
+    )
+    return Brush.verticalGradient(
+        listOf(top.copy(alpha = 0.34f), middle.copy(alpha = 0.48f), bottom.copy(alpha = 0.62f))
+    )
 }
 
 @Composable
 internal fun settingsGlassEdgeColor(): Color {
     val accent = MaterialTheme.colorScheme.primary
-    return Color(0xFFB9C8E2).copy(alpha = 0.18f)
-        .compositeOver(accent.copy(alpha = 0.16f))
+    return Color(0xFFE0DCE8).copy(alpha = 0.14f)
+        .compositeOver(accent.copy(alpha = 0.28f))
 }
