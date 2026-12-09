@@ -34,13 +34,9 @@ class DiaryRepository(context: Context) {
     private val appContext = context.applicationContext
     private val dao = HaliMeoDatabase.get(appContext).diaryDao()
     private val session = SessionStore(appContext)
+    private val socialRepository = SocialRepository(appContext, dao, session)
+    private val profileMediaRepository = ProfileMediaRepository(appContext, session)
     private val photoDir = File(appContext.filesDir, "diary_photos").apply { mkdirs() }
-    // Bound the in-memory profile photo cache to avoid unbounded growth during long sessions.
-    private val profilePhotoCache = object : android.util.LruCache<String, ByteArray>(4 * 1024) {
-        override fun sizeOf(key: String, value: ByteArray): Int = maxOf(1, value.size / 1024)
-    }
-    // Per-user locks allow unrelated profile images to download concurrently.
-    private val profilePhotoLoadMutexes = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
     val entries: Flow<List<DiaryEntry>> = dao.observeAll()
 
     private fun importPhoto(uri: String, id: String): String {
@@ -283,23 +279,7 @@ class DiaryRepository(context: Context) {
             }
         }
 
-        // Replay queued likes and comments only after their diary entry is confirmed on the server.
-        dao.assignLegacySocialActions(accountId)
-        val socialActions = dao.pendingSocialActions(accountId)
-        for (action in socialActions) {
-            val entry = dao.get(action.entryId)
-            if (entry == null || entry.deletedAt != null || entry.syncState != "SYNCED") continue
-            val sent = runCatching {
-                when (action.type) {
-                    "LIKE" -> api.likeEntry(auth, action.entryId)
-                    "UNLIKE" -> api.unlikeEntry(auth, action.entryId)
-                    "COMMENT" -> api.addComment(auth, action.entryId, SocialCommentRequest(action.payload, action.id))
-                    "DELETE_COMMENT" -> api.deleteComment(auth, action.payload)
-                    else -> emptyMap<String, Any>()
-                }
-            }.isSuccess
-            if (sent) dao.deleteSocialAction(action.id)
-        }
+        socialRepository.replayPendingActions(auth, accountId)
     }
 
     private suspend fun authorizedHeader(): String {
@@ -321,176 +301,33 @@ class DiaryRepository(context: Context) {
         null
     }
 
-    suspend fun loadSocialFeed(): SocialFeedResponse {
-        val response = ApiClient.api.socialFeed(authorizedHeader())
-        val actions = dao.pendingSocialActions(session.userId()).groupBy { it.entryId }
-        val userId = session.userId()
-        val authorName = session.name().ifBlank { "Tu" }
-        return response.copy(entries = response.entries.map { entry ->
-            val pending = actions[entry.id].orEmpty()
-            val likeAction = pending.lastOrNull { it.type == "LIKE" || it.type == "UNLIKE" }
-            val deletedCommentIds = pending.filter { it.type == "DELETE_COMMENT" }.map { it.payload }.toSet()
-            val comments = pending.filter { it.type == "COMMENT" }.map { action ->
-                SocialComment(action.id, action.payload, userId, authorName, action.createdAt, action.createdAt)
-            }
-            val uniquePendingComments = comments.filterNot { pendingComment -> entry.comments.any { it.id == pendingComment.id } }
-            val visibleComments = entry.comments.filterNot { it.id in deletedCommentIds } + uniquePendingComments
-            val visibleCommentCount = (entry.commentCount - deletedCommentIds.size + uniquePendingComments.size).coerceAtLeast(0)
-            when (likeAction?.type) {
-                "LIKE" -> entry.copy(likeCount = if (entry.likedByMe) entry.likeCount else entry.likeCount + 1, likedByMe = true, commentCount = visibleCommentCount, comments = visibleComments)
-                "UNLIKE" -> entry.copy(likeCount = (entry.likeCount - if (entry.likedByMe) 1 else 0).coerceAtLeast(0), likedByMe = false, commentCount = visibleCommentCount, comments = visibleComments)
-                else -> entry.copy(commentCount = visibleCommentCount, comments = visibleComments)
-            }
-        })
-    }
+    suspend fun loadSocialFeed(): SocialFeedResponse = socialRepository.loadSocialFeed()
 
-    suspend fun setEntryLiked(entryId: String, liked: Boolean): Map<String, Any> {
-        val auth = authorizedHeader()
-        val accountId = session.userId()
-        dao.clearPendingLikeActions(entryId, accountId)
-        return runCatching {
-            if (liked) ApiClient.api.likeEntry(auth, entryId) else ApiClient.api.unlikeEntry(auth, entryId)
-        }.getOrElse {
-            dao.upsertSocialAction(PendingSocialAction(UUID.randomUUID().toString(), entryId, if (liked) "LIKE" else "UNLIKE", createdAt = System.currentTimeMillis(), accountId = accountId))
-            SyncScheduler.requestImmediate(appContext)
-            mapOf("queued" to true)
-        }
-    }
+    suspend fun setEntryLiked(entryId: String, liked: Boolean): Map<String, Any> = socialRepository.setEntryLiked(entryId, liked)
 
-    suspend fun addEntryComment(entryId: String, body: String): SocialCommentResponse {
-        require(body.isNotBlank()) { "Scrivi un commento prima di inviarlo." }
-        val auth = authorizedHeader()
-        val cleanBody = body.trim()
-        val clientId = UUID.randomUUID().toString()
-        return runCatching {
-            ApiClient.api.addComment(auth, entryId, SocialCommentRequest(cleanBody, clientId))
-        }.getOrElse {
-            val now = System.currentTimeMillis()
-            dao.upsertSocialAction(PendingSocialAction(clientId, entryId, "COMMENT", cleanBody, now, session.userId()))
-            SyncScheduler.requestImmediate(appContext)
-            SocialCommentResponse(clientId, entryId, cleanBody, session.userId(), session.name().ifBlank { "Tu" }, now, now)
-        }
-    }
+    suspend fun addEntryComment(entryId: String, body: String): SocialCommentResponse = socialRepository.addEntryComment(entryId, body)
 
-    suspend fun loadEntryComments(entryId: String): List<SocialComment> {
-        val auth = authorizedHeader()
-        val remote = runCatching { ApiClient.api.comments(auth, entryId)["comments"].orEmpty() }.getOrDefault(emptyList())
-        val actions = dao.pendingSocialActions(session.userId()).filter { it.entryId == entryId }
-        val deletedIds = actions.filter { it.type == "DELETE_COMMENT" }.map { it.payload }.toSet()
-        val pending = actions.filter { it.type == "COMMENT" }.map { action ->
-            SocialComment(action.id, action.payload, session.userId(), session.name().ifBlank { "Tu" }, action.createdAt, action.createdAt)
-        }
-        return remote.filterNot { it.id in deletedIds } + pending.filterNot { local -> remote.any { it.id == local.id } }
-    }
+    suspend fun loadEntryComments(entryId: String): List<SocialComment> = socialRepository.loadEntryComments(entryId)
 
-    suspend fun loadLocalSocialFeed(): List<SocialFeedEntry> {
-        val userId = session.userId()
-        val authorName = session.name().ifBlank { "Tu" }
-        val actions = dao.pendingSocialActions(userId).groupBy { it.entryId }
-        return dao.observeAll().first().map { entry ->
-            val pending = actions[entry.id].orEmpty()
-            val likeAction = pending.lastOrNull { it.type == "LIKE" || it.type == "UNLIKE" }
-            val comments = pending.filter { it.type == "COMMENT" }.map { action ->
-                SocialComment(action.id, action.payload, userId, authorName, action.createdAt, action.createdAt)
-            }
-            val deletedCount = pending.count { it.type == "DELETE_COMMENT" }
-            SocialFeedEntry(
-                id = entry.id, title = entry.title, body = entry.body, category = entry.category,
-                memoryDate = entry.memoryDate, createdAt = entry.createdAt, updatedAt = entry.updatedAt,
-                authorId = userId, authorName = authorName,
-                likeCount = if (likeAction?.type == "LIKE") 1 else 0,
-                likedByMe = likeAction?.type == "LIKE",
-                commentCount = (comments.size - deletedCount).coerceAtLeast(0),
-                comments = comments
-            )
-        }
-    }
+    suspend fun loadLocalSocialFeed(): List<SocialFeedEntry> = socialRepository.loadLocalSocialFeed()
 
-    suspend fun deleteEntryComment(entryId: String, commentId: String): Map<String, Boolean> {
-        val accountId = session.userId()
-        val pending = dao.pendingComments(entryId, accountId).firstOrNull { it.id == commentId }
-        if (pending != null) {
-            dao.deleteSocialAction(commentId)
-            return mapOf("deleted" to true)
-        }
-        return runCatching { ApiClient.api.deleteComment(authorizedHeader(), commentId) }.getOrElse {
-            dao.upsertSocialAction(PendingSocialAction(UUID.randomUUID().toString(), entryId, "DELETE_COMMENT", commentId, System.currentTimeMillis(), accountId))
-            SyncScheduler.requestImmediate(appContext)
-            mapOf("deleted" to true)
-        }
-    }
+    suspend fun deleteEntryComment(entryId: String, commentId: String): Map<String, Boolean> = socialRepository.deleteEntryComment(entryId, commentId)
 
-    suspend fun uploadProfilePhoto(uri: String) {
-        val token = session.token() ?: throw IllegalStateException("Accedi per aggiornare la foto profilo.")
-        val parsed = Uri.parse(uri)
-        val sourceBytes = appContext.contentResolver.openInputStream(parsed)?.use { it.readBytes() }
-            ?: throw IllegalArgumentException("Impossibile leggere la foto selezionata.")
-        require(sourceBytes.isNotEmpty() && sourceBytes.size <= 20 * 1024 * 1024) {
-            "La foto selezionata è troppo grande."
-        }
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(sourceBytes, 0, sourceBytes.size, bounds)
-        require(bounds.outWidth > 0 && bounds.outHeight > 0) {
-            "Il formato della foto profilo non è supportato."
-        }
-        var sampleSize = 1
-        while (maxOf(bounds.outWidth / sampleSize, bounds.outHeight / sampleSize) > 1024) {
-            sampleSize *= 2
-        }
-        val bitmap = BitmapFactory.decodeByteArray(
-            sourceBytes, 0, sourceBytes.size,
-            BitmapFactory.Options().apply { inSampleSize = sampleSize; inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888 }
-        ) ?: throw IllegalArgumentException("Impossibile decodificare la foto profilo.")
-        val normalized = java.io.ByteArrayOutputStream().use { output ->
-            try {
-                check(bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, output)) {
-                    "Impossibile preparare la foto profilo."
-                }
-                output.toByteArray()
-            } finally {
-                bitmap.recycle()
-            }
-        }
-        require(normalized.size <= 5 * 1024 * 1024) { "La foto profilo preparata supera 5 MB." }
-        val part = MultipartBody.Part.createFormData(
-            "photo", "profile-${System.currentTimeMillis()}.jpg",
-            normalized.toRequestBody("image/jpeg".toMediaType())
-        )
-        ApiClient.api.uploadProfilePhoto("Bearer $token", part)
-        profilePhotoCache.remove(session.userId())
-    }
+    suspend fun uploadProfilePhoto(uri: String) = profileMediaRepository.uploadProfilePhoto(uri)
 
-    suspend fun loadProfilePhotoBytes(userId: String): ByteArray? =
-        profilePhotoLoadMutexes.computeIfAbsent(userId) { Mutex() }.withLock {
-            profilePhotoCache[userId]?.let { return@withLock it }
-            try {
-                val token = session.token() ?: return@withLock null
-                val bytes = ApiClient.api.downloadProfilePhoto("Bearer $token", userId).use { response ->
-                    response.byteStream().use { it.readBytes() }
-                }
-                if (bytes.isNotEmpty()) profilePhotoCache.put(userId, bytes)
-                bytes
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                null
-            }
-        }
+    suspend fun loadProfilePhotoBytes(userId: String): ByteArray? = profileMediaRepository.loadProfilePhotoBytes(userId)
 
-    suspend fun currentUserId() = session.userId()
+    suspend fun currentUserId() = socialRepository.currentUserId()
 
-    suspend fun loadAlbums(): SocialAlbumsResponse = ApiClient.api.albums(authorizedHeader())
+    suspend fun loadAlbums(): SocialAlbumsResponse = socialRepository.loadAlbums()
 
-    suspend fun loadAlbum(albumId: String) = ApiClient.api.album(authorizedHeader(), albumId)
+    suspend fun loadAlbum(albumId: String) = socialRepository.loadAlbum(albumId)
 
-    suspend fun createAlbum(title: String, description: String = ""): SocialAlbum =
-        ApiClient.api.createAlbum(authorizedHeader(), AlbumRequest(title, description))
+    suspend fun createAlbum(title: String, description: String = ""): SocialAlbum = socialRepository.createAlbum(title, description)
 
-    suspend fun addEntryToAlbum(albumId: String, entryId: String) =
-        ApiClient.api.addAlbumEntry(authorizedHeader(), albumId, AlbumEntryRequest(entryId))
+    suspend fun addEntryToAlbum(albumId: String, entryId: String) = socialRepository.addEntryToAlbum(albumId, entryId)
 
-    suspend fun removeEntryFromAlbum(albumId: String, entryId: String) =
-        ApiClient.api.removeAlbumEntry(authorizedHeader(), albumId, entryId)
+    suspend fun removeEntryFromAlbum(albumId: String, entryId: String) = socialRepository.removeEntryFromAlbum(albumId, entryId)
 
     suspend fun allForBackup()=dao.allForBackup()
 }
