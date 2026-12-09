@@ -396,22 +396,12 @@ internal fun SettingsScreen(
             modifier = Modifier.fillMaxWidth()
                 .haliMeoPressScale(profileCardInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsProfilePress")
                 
-                .then(if (selectedSettingsPage == "profile") Modifier
-                .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
-                .drawPrismalGlass(
-                    backdrop = settingsPrismalBackdrop,
-                    shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
-                    effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
-                    onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
-                    }
-                )
-            else Modifier)
+                
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF303B50).copy(alpha = 0.20f), Color(0xFF252F42).copy(alpha = 0.29f), Color(0xFF1D2739).copy(alpha = 0.40f))))
                 .clickable(interactionSource = profileCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "profile" }
-                .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
+                .border(1.dp, Color(0xFFC3D0E7).copy(alpha = 0.24f), RoundedCornerShape(28.dp))
                 ,
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = Color.Transparent)
@@ -722,7 +712,8 @@ internal fun SettingsScreen(
                 
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF647895).copy(alpha = 0.30f), Color(0xFF3B506F).copy(alpha = 0.48f), Color(0xFF202F49).copy(alpha = 0.64f))))
+                .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.045f), Color.Transparent, settingsAccent.copy(alpha = 0.035f))))
                 .clickable(interactionSource = invitesCardInteraction, indication = LocalIndication.current) { selectedSettingsPage = "invites" }
                 .border(1.dp, Color(0xFFB9C8E2).copy(alpha = 0.18f), RoundedCornerShape(28.dp))
                 ,
@@ -846,17 +837,7 @@ internal fun SettingsScreen(
             modifier = Modifier.fillMaxWidth()
                 .haliMeoPressScale(appearanceCardInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsAppearancePress")
                 
-                .then(if (selectedSettingsPage == "appearance") Modifier
-                .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
-                .drawPrismalGlass(
-                    backdrop = settingsPrismalBackdrop,
-                    shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
-                    effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
-                    onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
-                    }
-                )
-            else Modifier)
+                
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
@@ -1342,17 +1323,7 @@ internal fun SettingsScreen(
             modifier = Modifier.fillMaxWidth()
                 .haliMeoPressScale(dateCardInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsDatePress")
                 
-                .then(if (selectedSettingsPage == "date") Modifier
-                .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
-                .drawPrismalGlass(
-                    backdrop = settingsPrismalBackdrop,
-                    shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
-                    effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
-                    onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
-                    }
-                )
-            else Modifier)
+                
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
@@ -1414,17 +1385,7 @@ internal fun SettingsScreen(
             modifier = Modifier.fillMaxWidth()
                 .haliMeoPressScale(syncCardInteraction, reduceMotion = reduceAnimationsState.value, pressedScale = 0.985f, label = "settingsSyncPress")
                 
-                .then(if (selectedSettingsPage == "sync") Modifier
-                .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
-                .drawPrismalGlass(
-                    backdrop = settingsPrismalBackdrop,
-                    shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
-                    effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
-                    onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
-                    }
-                )
-            else Modifier)
+                
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
@@ -1505,17 +1466,7 @@ internal fun SettingsScreen(
         Card(
             modifier = Modifier.fillMaxWidth()
                 
-                .then(if (isOwner == true && selectedSettingsPage == "developer") Modifier
-                .hazeBlur(HazeInput.Sources(settingsHaze), settingsAuthGlassStyle)
-                .drawPrismalGlass(
-                    backdrop = settingsPrismalBackdrop,
-                    shape = { com.styropyr0.prismal.shapes.PrismalRoundedRectangle(28.dp) },
-                    effects = prismalGlassEffects(settingsPrismalDensity, adaptiveLuminance = true, luminance = 0.12f),
-                    onDrawSurface = {
-                        drawRect(Brush.verticalGradient(listOf(Color(0xFFC5D5F0).copy(alpha = 0.055f), settingsAccent.copy(alpha = 0.055f), Color(0xFF1D2A40).copy(alpha = 0.22f))))
-                    }
-                )
-            else Modifier)
+                
                 .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .clip(RoundedCornerShape(28.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF536681).copy(alpha = 0.16f), Color(0xFF344762).copy(alpha = 0.25f), Color(0xFF202F49).copy(alpha = 0.38f))))
