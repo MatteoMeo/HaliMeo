@@ -460,5 +460,3 @@ internal fun SettingsProfileSection(
         }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
