@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral(); maven(url = "https://jitpack.io") }
 }
 rootProject.name = "HaliMeo"
-include(":app", ":baselineprofile")
+include(":app", ":baselineprofile", ":core:motion")

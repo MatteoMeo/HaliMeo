@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.IntSize
  * Motion is inspired by the spatial transitions and settling list movement used in Morphe
  * Manager, adapted to HaliMeo's own navigation and visual language.
  */
-internal object HaliMeoMotion {
+object HaliMeoMotion {
     private val easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
     private const val SHARED_AXIS_DURATION = 300
@@ -132,7 +132,7 @@ internal object HaliMeoMotion {
  * Navigate at most one pager page at a time. A distant destination is first positioned
  * next to the current page, so intermediate screens are not animated across the viewport.
  */
-internal suspend fun PagerState.turnToPage(page: Int) {
+suspend fun PagerState.turnToPage(page: Int) {
     val distance = page - currentPage
     when {
         distance > 1 -> scrollToPage(page - 1)
@@ -146,7 +146,7 @@ internal suspend fun PagerState.turnToPage(page: Int) {
  * intermediate frames do not recompose the card or button that is being pressed.
  */
 @Composable
-internal fun Modifier.haliMeoPressScale(
+fun Modifier.haliMeoPressScale(
     interactionSource: InteractionSource,
     enabled: Boolean = true,
     reduceMotion: Boolean = false,
