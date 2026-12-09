@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import it.halimeo.app.frostedEdgeColor
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /** Shared satin-glass page introduction; its surface follows the active app theme. */

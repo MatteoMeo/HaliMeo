@@ -158,13 +158,15 @@ internal fun SettingsScreen(
     val settingsPrismalBackdrop = rememberPrismalGlassLayer()
     val settingsPrismalDensity = LocalDensity.current
     val settingsAccent = MaterialTheme.colorScheme.primary
-    val settingsAuthGlassStyle = remember(settingsAccent) {
+    val settingsGlassTint = frostedSurfaceColor()
+    val settingsGlassFallback = frostedSurfaceStrongColor()
+    val settingsAuthGlassStyle = remember(settingsAccent, settingsGlassTint, settingsGlassFallback) {
         HazeBlurStyle {
             // Keep the backdrop blur while avoiding a nearly opaque tint over it.
             // This reduces compositing overhead without removing the glass effect.
-            backgroundColor(frostedSurfaceColor())
+            backgroundColor(settingsGlassTint)
             colorEffects(listOf(HazeColorEffect.tint(settingsAccent.copy(alpha = 0.045f))))
-            fallbackColorEffect(HazeColorEffect.tint(frostedSurfaceStrongColor()))
+            fallbackColorEffect(HazeColorEffect.tint(settingsGlassFallback))
         }
     }
 
