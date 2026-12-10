@@ -11,7 +11,6 @@ android {
         minSdk = 33
         buildConfigField("int", "APP_VERSION_CODE", appVersionCode.toString())
         buildConfigField("String", "APP_VERSION_NAME", "\"$appVersionName\"")
-        buildConfigField("String", "APP_ID", "\"it.halimeo.app\"")
     }
     buildFeatures { buildConfig = true }
     compileOptions {

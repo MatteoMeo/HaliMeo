@@ -260,9 +260,9 @@ fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
 
     fun installApk(file: File) {
         try {
-            val uri = FileProvider.getUriForFile(context, "${UpdateBuildConfig.APP_ID}.fileprovider", file)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             if (!context.packageManager.canRequestPackageInstalls()) {
-                activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${UpdateBuildConfig.APP_ID}")))
+                activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
                 status = "Consenti a HaliMeo di installare APK e poi premi Installa. Il download è già pronto."
             } else {
                 activity.startActivity(Intent(Intent.ACTION_INSTALL_PACKAGE).apply {

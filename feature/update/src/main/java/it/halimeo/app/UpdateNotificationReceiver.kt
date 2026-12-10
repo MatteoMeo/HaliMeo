@@ -162,7 +162,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
         }
         val uri = FileProvider.getUriForFile(
             context,
-            "${UpdateBuildConfig.APP_ID}.fileprovider",
+            "${context.packageName}.fileprovider",
             apk
         )
         return Intent(Intent.ACTION_INSTALL_PACKAGE).apply {

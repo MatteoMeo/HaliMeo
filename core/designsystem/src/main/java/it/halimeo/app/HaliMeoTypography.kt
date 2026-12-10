@@ -1,5 +1,7 @@
 package it.halimeo.app
 
+import it.halimeo.core.designsystem.R
+
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -11,7 +13,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.ExperimentalTextApi
 
-internal val LocalExpressiveFontPulse = staticCompositionLocalOf<() -> Unit> { {} }
+val LocalExpressiveFontPulse = staticCompositionLocalOf<() -> Unit> { {} }
 
 /**
  * Google Sans Flex with animated width and roundness axes.
@@ -19,7 +21,7 @@ internal val LocalExpressiveFontPulse = staticCompositionLocalOf<() -> Unit> { {
  */
 @OptIn(ExperimentalTextApi::class)
 @Composable
-internal fun rememberHaliMeoTypography(width: Float, roundness: Float): Typography {
+fun rememberHaliMeoTypography(width: Float, roundness: Float): Typography {
     val family = remember(width, roundness) {
         val weights = (1..10).map { it * 100 }
         FontFamily(
