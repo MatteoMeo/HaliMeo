@@ -196,6 +196,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
+    @SuppressLint("MissingPermission")
     private fun postMessage(context: Context, title: String, message: String) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         ensureChannel(context)
