@@ -1,6 +1,7 @@
 package it.halimeo.app
 
 import it.halimeo.feature.update.BuildConfig as UpdateBuildConfig
+import android.annotation.SuppressLint
 import android.app.DownloadManager
 import android.app.NotificationChannel
 import android.Manifest
@@ -35,6 +36,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
         }
     }
 
+    @SuppressLint("MissingPermission")
     private fun startDownload(context: Context, intent: Intent) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
 
