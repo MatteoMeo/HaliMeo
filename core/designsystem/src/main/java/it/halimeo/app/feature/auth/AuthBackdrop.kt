@@ -8,7 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import it.halimeo.app.ui.backgrounds.haliMeoAnimatedAtmosphere
 
 @Composable
-internal fun haliMeoAuthBackdrop(backgroundChoice: String, reduceAnimations: Boolean, dark: Boolean): Brush {
+fun haliMeoAuthBackdrop(backgroundChoice: String, reduceAnimations: Boolean, dark: Boolean): Brush {
     val colors = MaterialTheme.colorScheme
     val atmosphere = haliMeoAnimatedAtmosphere(backgroundChoice, reduceAnimations)
     val accent = atmosphere?.primary ?: colors.primary

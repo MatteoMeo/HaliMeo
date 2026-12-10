@@ -33,7 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import it.halimeo.app.decodeScaledBitmap
 import it.halimeo.app.feature.auth.haliMeoAuthBackdrop
 
-internal data class HaliMeoAtmosphere(
+data class HaliMeoAtmosphere(
     val primary: Color,
     val secondary: Color,
     val top: Color,
@@ -57,7 +57,7 @@ internal fun haliMeoAtmosphere(key: String): HaliMeoAtmosphere? = when (key) {
 }
 
 @Composable
-internal fun haliMeoAnimatedAtmosphere(key: String, reduceAnimations: Boolean = false): HaliMeoAtmosphere? {
+fun haliMeoAnimatedAtmosphere(key: String, reduceAnimations: Boolean = false): HaliMeoAtmosphere? {
     // Immutable preset lookup is memoized per key to avoid recreating palette objects.
     val target = remember(key) { haliMeoAtmosphere(key) } ?: return null
     // Animate only the short transition between presets. Previously each
@@ -76,7 +76,7 @@ internal fun haliMeoAnimatedAtmosphere(key: String, reduceAnimations: Boolean = 
 
 
 @Composable
-internal fun HaliMeoAmbientBackdrop(
+fun HaliMeoAmbientBackdrop(
     modifier: Modifier = Modifier,
     backgroundChoice: String,
     backgroundUri: String?,
