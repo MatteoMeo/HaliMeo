@@ -101,6 +101,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
         }
     }
 
+    @SuppressLint("MissingPermission")
     private fun onDownloadComplete(context: Context, completedId: Long) {
         if (completedId < 0L) return
         val prefs = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
