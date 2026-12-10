@@ -62,6 +62,8 @@ dependencies {
     implementation(project(":core:motion"))
     implementation(project(":core:visualtokens"))
     implementation(project(":core:platform"))
+    implementation(project(":core:model"))
+    implementation(project(":core:network"))
     // Haze: blur of the content behind floating glass surfaces, following Morphe’s pattern.
     implementation("dev.chrisbanes.haze:haze:2.2.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.2.0")
@@ -87,8 +89,6 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
     implementation("com.facebook.android:facebook-login:19.0.1")
-    implementation("com.squareup.retrofit2:retrofit:3.0.0")
-    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("androidx.core:core-ktx:1.19.1")

@@ -1,6 +1,6 @@
 package it.halimeo.app.network
 
-import it.halimeo.app.data.DiaryEntryDto
+import it.halimeo.core.model.DiaryEntryDto
 import retrofit2.http.*
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
