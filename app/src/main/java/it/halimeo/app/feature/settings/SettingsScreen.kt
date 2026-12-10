@@ -322,7 +322,18 @@ internal fun SettingsScreen(
             selectedPage = selectedSettingsPage,
             onSelectPage = { selectedSettingsPage = "appearance" },
             glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
-            generalPrefs = generalPrefs
+            generalPrefs = generalPrefs,
+            iconResources = mapOf(
+                "ocean" to R.mipmap.ic_launcher,
+                "pearl" to R.mipmap.ic_launcher_pearl,
+                "graphite" to R.mipmap.ic_launcher_graphite,
+                "aurora" to R.mipmap.ic_launcher_aurora,
+                "lavender" to R.mipmap.ic_launcher_lavender,
+                "mint" to R.mipmap.ic_launcher_mint,
+                "rose" to R.mipmap.ic_launcher_rose,
+                "orchid" to R.mipmap.ic_launcher_orchid,
+                "starlight" to R.mipmap.ic_launcher_starlight
+            )
         )
 
                 SettingsSpecialDatesSection(

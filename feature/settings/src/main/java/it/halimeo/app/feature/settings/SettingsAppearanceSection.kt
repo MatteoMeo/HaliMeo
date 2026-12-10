@@ -31,9 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import it.halimeo.app.R
 import it.halimeo.app.core.platform.applyLauncherIcon
-import it.halimeo.app.frostedEdgeColor
 import it.halimeo.app.haliMeoPressScale
 import it.halimeo.app.core.settings.readBackgroundBrightness
 import it.halimeo.app.data.SessionStore
@@ -48,7 +46,7 @@ import kotlinx.coroutines.flow.first
  * UI state stays local; settings that affect the whole app flow through SettingsScreenState.
  */
 @Composable
-internal fun SettingsAppearanceSection(
+fun SettingsAppearanceSection(
     context: Context,
     activity: ComponentActivity,
     sharedState: SettingsScreenState,
@@ -56,7 +54,8 @@ internal fun SettingsAppearanceSection(
     selectedPage: String?,
     onSelectPage: () -> Unit,
     glassSurfaceModifier: Modifier,
-    generalPrefs: android.content.SharedPreferences
+    generalPrefs: android.content.SharedPreferences,
+    iconResources: Map<String, Int>
 ) {
     val customBackgroundColorState = sharedState.backgroundColor
     val customBackgroundUriState = sharedState.backgroundUri
@@ -119,7 +118,7 @@ internal fun SettingsAppearanceSection(
                 .clip(RoundedCornerShape(28.dp))
                 .then(glassSurfaceModifier)
                 .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.055f), Color.Transparent, settingsAccent.copy(alpha = 0.045f))))
-                .border(1.dp, frostedEdgeColor().copy(alpha = 0.38f), RoundedCornerShape(28.dp))
+                .border(1.dp, visuals.edgeColor.copy(alpha = 0.38f), RoundedCornerShape(28.dp))
                 
                 .clickable(interactionSource = appearanceCardInteraction, indication = LocalIndication.current) { onSelectPage() },
             shape = RoundedCornerShape(28.dp),
@@ -177,7 +176,7 @@ internal fun SettingsAppearanceSection(
                             Color(0xFF435673).copy(alpha = 0.20f),
                             Color(0xFF26364F).copy(alpha = 0.30f)
                         )))
-                        .border(1.dp, frostedEdgeColor().copy(alpha = 0.34f), RoundedCornerShape(22.dp))
+                        .border(1.dp, visuals.edgeColor.copy(alpha = 0.34f), RoundedCornerShape(22.dp))
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -393,15 +392,15 @@ internal fun SettingsAppearanceSection(
                 Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
                 val iconChoices = remember {
                     listOf(
-                    Triple("ocean", "Ametista", R.mipmap.ic_launcher),
-                    Triple("pearl", "Perla", R.mipmap.ic_launcher_pearl),
-                    Triple("graphite", "Grafite", R.mipmap.ic_launcher_graphite),
-                    Triple("aurora", "Blu", R.mipmap.ic_launcher_aurora),
-                    Triple("lavender", "Viola", R.mipmap.ic_launcher_lavender),
-                    Triple("mint", "Laguna", R.mipmap.ic_launcher_mint),
-                    Triple("rose", "Tramonto", R.mipmap.ic_launcher_rose),
-                    Triple("orchid", "Orchidea", R.mipmap.ic_launcher_orchid),
-                    Triple("starlight", "Stellata", R.mipmap.ic_launcher_starlight)
+                    Triple("ocean", "Ametista", iconResources.getValue("ocean")),
+                    Triple("pearl", "Perla", iconResources.getValue("pearl")),
+                    Triple("graphite", "Grafite", iconResources.getValue("graphite")),
+                    Triple("aurora", "Blu", iconResources.getValue("aurora")),
+                    Triple("lavender", "Viola", iconResources.getValue("lavender")),
+                    Triple("mint", "Laguna", iconResources.getValue("mint")),
+                    Triple("rose", "Tramonto", iconResources.getValue("rose")),
+                    Triple("orchid", "Orchidea", iconResources.getValue("orchid")),
+                    Triple("starlight", "Stellata", iconResources.getValue("starlight"))
                     )
                 }
                 val selectedIconLabel = iconChoices.firstOrNull { it.first == selectedAppIcon }?.second ?: "Ametista"
