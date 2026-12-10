@@ -33,7 +33,7 @@ private const val MONACO_TRIP_URL = "https://matteomeo.github.io/compleanno-alex
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-internal fun MissionScreen() {
+fun MissionScreen() {
     val pageBackground = Color(0xFF0A0E16)
     var pageReady by remember { mutableStateOf(false) }
     var pageError by remember { mutableStateOf(false) }

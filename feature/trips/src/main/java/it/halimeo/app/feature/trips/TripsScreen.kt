@@ -39,7 +39,7 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import it.halimeo.app.haliMeoPressScale
 
 @Composable
-internal fun TripsScreen(
+fun TripsScreen(
     onOpenMonaco: () -> Unit,
     reduceAnimations: Boolean,
     glassSurfaceColor: Color,
