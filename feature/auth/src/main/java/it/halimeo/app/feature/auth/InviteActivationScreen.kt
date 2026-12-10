@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun InviteActivationScreen(
+fun InviteActivationScreen(
     onRedeem: (String, (String) -> Unit) -> Unit,
     onLogout: () -> Unit,
     edgeColor: Color,

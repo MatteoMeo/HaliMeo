@@ -19,7 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import it.halimeo.app.R
+import it.halimeo.feature.auth.R
 
 @Composable
 internal fun SocialAuthButton(

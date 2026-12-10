@@ -8,13 +8,12 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import it.halimeo.app.BuildConfig
 
-internal suspend fun requestGoogleCredential(activity: ComponentActivity): GoogleIdTokenCredential {
+internal suspend fun requestGoogleCredential(activity: ComponentActivity, webClientId: String): GoogleIdTokenCredential {
     val credentialManager = CredentialManager.create(activity)
     val googleOption = GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(false)
-        .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+        .setServerClientId(webClientId)
         .build()
     val request = GetCredentialRequest.Builder()
         .addCredentialOption(googleOption)

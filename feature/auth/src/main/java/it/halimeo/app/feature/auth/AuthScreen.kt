@@ -1,10 +1,8 @@
 package it.halimeo.app.feature.auth
 
-import it.halimeo.app.MainActivity
-import it.halimeo.app.R
+import it.halimeo.feature.auth.R
 
 import it.halimeo.app.core.time.*
-import it.halimeo.app.feature.diary.*
 import it.halimeo.app.ui.backgrounds.*
 import android.webkit.*
 import androidx.compose.ui.draw.blur
@@ -62,14 +60,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun AuthScreen(
+fun AuthScreen(
     onLogin: (String, String, (String) -> Unit) -> Unit,
     onRegister: (String, String, String, (String) -> Unit) -> Unit,
     onSocialLogin: (String, String, String?, String?, (String) -> Unit) -> Unit,
     backgroundChoice: String,
     reduceAnimations: Boolean,
     dark: Boolean,
-    strongSurfaceColor: Color
+    strongSurfaceColor: Color,
+    googleWebClientId: String,
+    onFacebookLogin: (onToken: (String) -> Unit, onCancel: () -> Unit, onError: (String) -> Unit) -> Unit
 ) {
     val authHaze = rememberHazeState()
     val prismalBackdrop = com.styropyr0.prismal.sources.rememberPrismalGlassLayer()
@@ -572,7 +572,7 @@ internal fun AuthScreen(
                                     info = ""
                                     scope.launch {
                                         try {
-                                            val googleCredential = requestGoogleCredential(authActivity)
+                                            val googleCredential = requestGoogleCredential(authActivity, googleWebClientId)
                                             onSocialLogin(
                                                 "google",
                                                 googleCredential.idToken,
@@ -598,24 +598,18 @@ internal fun AuthScreen(
                                     socialBusy = true
                                     error = ""
                                     info = ""
-                                    val hostActivity = authActivity as? MainActivity
-                                    if (hostActivity == null) {
-                                        error = "Accesso Facebook non disponibile."
-                                        socialBusy = false
-                                    } else {
-                                        hostActivity.startFacebookLogin(
-                                            onToken = { token ->
-                                                onSocialLogin(
-                                                    "facebook",
-                                                    token,
-                                                    null,
-                                                    if (redeem) name.trim().takeIf { it.isNotBlank() } else null
-                                                ) { message -> error = message; socialBusy = false }
-                                            },
-                                            onFacebookCancel = { socialBusy = false },
-                                            onFacebookError = { message -> error = message; socialBusy = false }
-                                        )
-                                    }
+                                    onFacebookLogin(
+                                        onToken = { token ->
+                                            onSocialLogin(
+                                                "facebook",
+                                                token,
+                                                null,
+                                                if (redeem) name.trim().takeIf { it.isNotBlank() } else null
+                                            ) { message -> error = message; socialBusy = false }
+                                        },
+                                        onCancel = { socialBusy = false },
+                                        onError = { message -> error = message; socialBusy = false }
+                                    )
                                 }
                             )
 

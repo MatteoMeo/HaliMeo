@@ -101,7 +101,13 @@ import kotlin.math.roundToInt
         backgroundChoice = customBackgroundColorState.value,
         reduceAnimations = reduceAnimationsState.value,
         dark = isHaliMeoDark(),
-        strongSurfaceColor = frostedSurfaceStrongColor()
+        strongSurfaceColor = frostedSurfaceStrongColor(),
+        googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+        onFacebookLogin = { onToken, onCancel, onError ->
+            val host = activity as? MainActivity
+            if (host == null) onError("Accesso Facebook non disponibile.")
+            else host.startFacebookLogin(onToken, onCancel, onError)
+        }
     );return}
     if (pendingActivation) {
         InviteActivationScreen(
