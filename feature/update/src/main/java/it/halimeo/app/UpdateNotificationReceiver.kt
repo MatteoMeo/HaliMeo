@@ -1,7 +1,6 @@
 package it.halimeo.app
 
 import it.halimeo.feature.update.BuildConfig as UpdateBuildConfig
-import it.halimeo.feature.update.R
 import android.app.DownloadManager
 import android.app.NotificationChannel
 import android.Manifest
@@ -87,7 +86,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
             NotificationManagerCompat.from(context).notify(
                 NOTIFICATION_ID,
                 NotificationCompat.Builder(context, CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_launcher_foreground)
+                    .setSmallIcon(context.applicationInfo.icon)
                     .setContentTitle("Download HaliMeo avviato")
                     .setContentText("Puoi continuare a usare il telefono: il download prosegue in background.")
                     .setProgress(0, 0, true)
@@ -142,11 +141,11 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
         NotificationManagerCompat.from(context).notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(context.applicationInfo.icon)
                 .setContentTitle("HaliMeo $versionName è pronto")
                 .setContentText("Download completato e file verificato. Tocca Installa per aggiornare.")
                 .setContentIntent(pending)
-                .addAction(R.drawable.ic_launcher_foreground, "Installa", pending)
+                .addAction(context.applicationInfo.icon, "Installa", pending)
                 .setAutoCancel(false)
                 .setOngoing(false)
                 .build()
@@ -209,7 +208,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
         NotificationManagerCompat.from(context).notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(context.applicationInfo.icon)
                 .setContentTitle(title)
                 .setContentText(message)
                 .setContentIntent(pending)

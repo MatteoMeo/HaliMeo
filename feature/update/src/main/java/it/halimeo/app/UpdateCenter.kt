@@ -1,7 +1,6 @@
 package it.halimeo.app
 
 import it.halimeo.feature.update.BuildConfig as UpdateBuildConfig
-import it.halimeo.feature.update.R
 import android.app.DownloadManager
 import android.app.NotificationChannel
 import android.Manifest
@@ -59,7 +58,7 @@ private fun ensureUpdateNotificationChannel(context: Context) {
     )
 }
 
-fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
+internal fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
     if (item == null || item.versionCode <= UpdateBuildConfig.APP_VERSION_CODE.toLong()) return
     // Keep the permission check in this method: Android Lint must see the
     // runtime guard at the notification call site on Android 13+.
@@ -80,12 +79,12 @@ fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
         android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
     )
     val notification = NotificationCompat.Builder(context, UPDATE_NOTIFICATION_CHANNEL)
-        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setSmallIcon(context.applicationInfo.icon)
         .setContentTitle("Aggiornamento HaliMeo disponibile")
         .setContentText("HaliMeo ${item.versionName} è pronta. Tocca qui per scaricarla.")
         .setAutoCancel(true)
         .setContentIntent(downloadPending)
-        .addAction(R.drawable.ic_launcher_foreground, "Scarica aggiornamento", downloadPending)
+        .addAction(context.applicationInfo.icon, "Scarica aggiornamento", downloadPending)
         .build()
     try {
         NotificationManagerCompat.from(context).notify(UPDATE_NOTIFICATION_ID, notification)
