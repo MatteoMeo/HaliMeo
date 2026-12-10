@@ -353,7 +353,7 @@ fun SettingsProfileSection(
                             onClick = {
                                 accountSecurityBusy = true
                                 onFacebookLogin(
-                                    onToken = { token ->
+                                    { token ->
                                         activity.lifecycleScope.launch {
                                             runCatching {
                                                 ApiClient.api.linkSocialIdentity(
@@ -372,8 +372,8 @@ fun SettingsProfileSection(
                                             accountSecurityBusy = false
                                         }
                                     },
-                                    onCancel = { accountSecurityBusy = false },
-                                    onError = { message ->
+                                    { accountSecurityBusy = false },
+                                    { message ->
                                         accountSecurityBusy = false
                                         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                     }

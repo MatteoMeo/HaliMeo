@@ -599,7 +599,7 @@ fun AuthScreen(
                                     error = ""
                                     info = ""
                                     onFacebookLogin(
-                                        onToken = { token ->
+                                        { token ->
                                             onSocialLogin(
                                                 "facebook",
                                                 token,
@@ -607,8 +607,8 @@ fun AuthScreen(
                                                 if (redeem) name.trim().takeIf { it.isNotBlank() } else null
                                             ) { message -> error = message; socialBusy = false }
                                         },
-                                        onCancel = { socialBusy = false },
-                                        onError = { message -> error = message; socialBusy = false }
+                                        { socialBusy = false },
+                                        { message -> error = message; socialBusy = false }
                                     )
                                 }
                             )
