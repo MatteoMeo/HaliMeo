@@ -290,7 +290,31 @@ internal fun HaliMeoMainShell(
                                 strongSurfaceColor = frostedSurfaceStrongColor(),
                                 popupSurfaceColor = haliMeoPopupSurfaceColor(),
                                 textFieldColors = haliMeoTextFieldColors()
-                            )
+                            ),
+                            appVersionName = BuildConfig.VERSION_NAME,
+                            appVersionCode = BuildConfig.VERSION_CODE,
+                            appDebug = BuildConfig.DEBUG,
+                            appPackageName = BuildConfig.APPLICATION_ID,
+                            googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+                            launcherIconResources = mapOf(
+                                "ocean" to R.mipmap.ic_launcher,
+                                "pearl" to R.mipmap.ic_launcher_pearl,
+                                "graphite" to R.mipmap.ic_launcher_graphite,
+                                "aurora" to R.mipmap.ic_launcher_aurora,
+                                "lavender" to R.mipmap.ic_launcher_lavender,
+                                "mint" to R.mipmap.ic_launcher_mint,
+                                "rose" to R.mipmap.ic_launcher_rose,
+                                "orchid" to R.mipmap.ic_launcher_orchid,
+                                "starlight" to R.mipmap.ic_launcher_starlight
+                            ),
+                            onFacebookLogin = { onToken, onCancel, onError ->
+                                val host = activity as? MainActivity
+                                if (host == null) onError("Accesso Facebook non disponibile.")
+                                else host.startFacebookLogin(onToken, onCancel, onError)
+                            },
+                            scheduleReminder = { reminderContext, label, date ->
+                                scheduleSpecialDateReminder(reminderContext, label, date)
+                            }
                         )
                     }
                 }

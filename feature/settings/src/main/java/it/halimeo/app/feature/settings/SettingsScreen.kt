@@ -1,22 +1,9 @@
 package it.halimeo.app.feature.settings
 
-import it.halimeo.app.BuildConfig
-import it.halimeo.app.MainActivity
-import it.halimeo.app.R
-import it.halimeo.app.decodeScaledBitmap
-import it.halimeo.app.scheduleSpecialDateReminder
 import it.halimeo.app.haliMeoPressScale
-import it.halimeo.app.frostedEdgeColor
-import it.halimeo.app.frostedSurfaceColor
-import it.halimeo.app.frostedSurfaceStrongColor
 
-import it.halimeo.app.feature.auth.requestGoogleCredential
-import it.halimeo.app.core.platform.applyLauncherIcon
-import it.halimeo.app.core.settings.readBackgroundBrightness
 import it.halimeo.app.core.time.*
-import it.halimeo.app.feature.diary.*
 import it.halimeo.app.ui.components.SettingsCategoryIcon
-import it.halimeo.app.ui.backgrounds.*
 import android.content.Intent
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -49,7 +36,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import it.halimeo.app.feature.settings.SettingsPageLead
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,7 +73,7 @@ import it.halimeo.app.HaliMeoMotion
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SettingsScreen(
+fun SettingsScreen(
     displayName: String,
     session: SessionStore,
     repo: DiaryRepository,
@@ -96,7 +82,15 @@ internal fun SettingsScreen(
     focusUpdater: Boolean = false,
     onUpdaterFocused: () -> Unit = {},
     sharedState: SettingsScreenState,
-    visuals: SettingsScreenVisuals
+    visuals: SettingsScreenVisuals,
+    appVersionName: String,
+    appVersionCode: Int,
+    appDebug: Boolean,
+    appPackageName: String,
+    googleWebClientId: String,
+    launcherIconResources: Map<String, Int>,
+    onFacebookLogin: (onToken: (String) -> Unit, onCancel: () -> Unit, onError: (String) -> Unit) -> Unit,
+    scheduleReminder: (android.content.Context, String, java.time.LocalDate) -> Unit
 ) {
     val customBackgroundColorState = sharedState.backgroundColor
     val customBackgroundUriState = sharedState.backgroundUri
@@ -224,10 +218,10 @@ internal fun SettingsScreen(
                 ) {
                     AppInfoDetails(
                         activity = activity,
-                        appVersionName = BuildConfig.VERSION_NAME,
-                        appVersionCode = BuildConfig.VERSION_CODE,
-                        appDebug = BuildConfig.DEBUG,
-                        appPackageName = BuildConfig.APPLICATION_ID,
+                        appVersionName = appVersionName,
+                        appVersionCode = appVersionCode,
+                        appDebug = appDebug,
+                        appPackageName = appPackageName,
                         updateCenterRequester = updateCenterRequester,
                         heroGlassModifier = appInfoGlass(RoundedCornerShape(36.dp), 36.dp, 20.dp),
                         detailsGlassModifier = appInfoGlass(RoundedCornerShape(28.dp), 28.dp, 16.dp),
@@ -255,7 +249,7 @@ internal fun SettingsScreen(
                     .background(
                         settingsGlassBrush()
                     )
-                    .border(1.dp, frostedEdgeColor().copy(alpha = 0.34f), RoundedCornerShape(30.dp))
+                    .border(1.dp, visuals.edgeColor.copy(alpha = 0.34f), RoundedCornerShape(30.dp))
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
@@ -298,12 +292,8 @@ internal fun SettingsScreen(
             selectedPage = selectedSettingsPage,
             onSelectPage = { selectedSettingsPage = "profile" },
             glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
-            googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
-            onFacebookLogin = { onToken, onCancel, onError ->
-                val host = activity as? MainActivity
-                if (host == null) onError("Accesso Facebook non disponibile.")
-                else host.startFacebookLogin(onToken, onCancel, onError)
-            }
+            googleWebClientId = googleWebClientId,
+            onFacebookLogin = onFacebookLogin
         )
 
         SettingsInvitesSection(
@@ -328,15 +318,15 @@ internal fun SettingsScreen(
             glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
             generalPrefs = generalPrefs,
             iconResources = mapOf(
-                "ocean" to R.mipmap.ic_launcher,
-                "pearl" to R.mipmap.ic_launcher_pearl,
-                "graphite" to R.mipmap.ic_launcher_graphite,
-                "aurora" to R.mipmap.ic_launcher_aurora,
-                "lavender" to R.mipmap.ic_launcher_lavender,
-                "mint" to R.mipmap.ic_launcher_mint,
-                "rose" to R.mipmap.ic_launcher_rose,
-                "orchid" to R.mipmap.ic_launcher_orchid,
-                "starlight" to R.mipmap.ic_launcher_starlight
+                "ocean" to launcherIconResources.getValue("ocean"),
+                "pearl" to launcherIconResources.getValue("pearl"),
+                "graphite" to launcherIconResources.getValue("graphite"),
+                "aurora" to launcherIconResources.getValue("aurora"),
+                "lavender" to launcherIconResources.getValue("lavender"),
+                "mint" to launcherIconResources.getValue("mint"),
+                "rose" to launcherIconResources.getValue("rose"),
+                "orchid" to launcherIconResources.getValue("orchid"),
+                "starlight" to launcherIconResources.getValue("starlight")
             )
         )
 
@@ -348,7 +338,7 @@ internal fun SettingsScreen(
             onSelectPage = { selectedSettingsPage = "date" },
             glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
             reduceAnimations = reduceAnimationsState.value,
-            scheduleReminder = { reminderContext, label, date -> scheduleSpecialDateReminder(reminderContext, label, date) }
+            scheduleReminder = scheduleReminder
         )
 
         SettingsSyncSection(
@@ -389,7 +379,7 @@ internal fun SettingsScreen(
                         Text("INFORMAZIONI APP", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Text("Versione, dettagli e aggiornamenti", color = secondaryText, style = MaterialTheme.typography.bodySmall)
                     }
-                    Text("v${BuildConfig.VERSION_NAME}", color = accentText, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text("v${appVersionName}", color = accentText, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Apri Informazioni app", tint = accentText)
                 }
             }
@@ -408,9 +398,9 @@ internal fun SettingsScreen(
             glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
             diaryEntriesCount = diaryEntries.size,
             pendingSyncCount = pendingSyncCount,
-            appVersionName = BuildConfig.VERSION_NAME,
-            appVersionCode = BuildConfig.VERSION_CODE,
-            appPackageName = BuildConfig.APPLICATION_ID
+            appVersionName = appVersionName,
+            appVersionCode = appVersionCode,
+            appPackageName = appPackageName
         )
 
         
