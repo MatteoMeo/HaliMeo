@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import it.halimeo.app.BuildConfig
 import it.halimeo.app.data.DiaryRepository
 import it.halimeo.app.data.SessionStore
 import it.halimeo.app.network.ApiClient
@@ -29,7 +28,7 @@ import it.halimeo.app.ui.components.SettingsCategoryIcon
 import kotlinx.coroutines.launch
 
 /** Keeps the unlock and diagnostics state alive while SettingsScreen changes destinations. */
-internal class SettingsDeveloperState {
+class SettingsDeveloperState {
     val unlocked = mutableStateOf(false)
     val showPinDialog = mutableStateOf(false)
     val pin = mutableStateOf("")
@@ -39,7 +38,7 @@ internal class SettingsDeveloperState {
 }
 
 @Composable
-internal fun SettingsDeveloperSection(
+fun SettingsDeveloperSection(
     state: SettingsDeveloperState,
     isOwner: Boolean?,
     selectedPage: String?,
@@ -51,7 +50,10 @@ internal fun SettingsDeveloperSection(
     visuals: SettingsScreenVisuals,
     glassSurfaceModifier: Modifier,
     diaryEntriesCount: Int,
-    pendingSyncCount: Int
+    pendingSyncCount: Int,
+    appVersionName: String,
+    appVersionCode: Int,
+    appPackageName: String
 ) {
     var developerUnlocked by state.unlocked
     var showDeveloperPinDialog by state.showPinDialog
@@ -118,7 +120,7 @@ internal fun SettingsDeveloperSection(
                         }
                         OutlinedButton(
                             onClick = {
-                                val report = "HaliMeo ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\nPackage: ${BuildConfig.APPLICATION_ID}\nServer: ${ApiClient.baseUrl()}\nRicordi locali: ${diaryEntriesCount}\nIn attesa di sync: $pendingSyncCount"
+                                val report = "HaliMeo ${appVersionName} (${appVersionCode})\nPackage: ${appPackageName}\nServer: ${ApiClient.baseUrl()}\nRicordi locali: ${diaryEntriesCount}\nIn attesa di sync: $pendingSyncCount"
                                 context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Diagnostica HaliMeo", report))
                                 Toast.makeText(context, "Diagnostica copiata", Toast.LENGTH_SHORT).show()
                             },

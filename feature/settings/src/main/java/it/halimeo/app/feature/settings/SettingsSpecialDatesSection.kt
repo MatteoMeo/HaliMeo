@@ -26,20 +26,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import it.halimeo.app.haliMeoPressScale
-import it.halimeo.app.scheduleSpecialDateReminder
 import it.halimeo.app.core.time.*
-import it.halimeo.app.frostedEdgeColor
 import it.halimeo.app.ui.components.SettingsCategoryIcon
 
 @Composable
-internal fun SettingsSpecialDatesSection(
+fun SettingsSpecialDatesSection(
     context: Context,
     generalPrefs: android.content.SharedPreferences,
     visuals: SettingsScreenVisuals,
     selectedPage: String?,
     onSelectPage: () -> Unit,
     glassSurfaceModifier: Modifier,
-    reduceAnimations: Boolean
+    reduceAnimations: Boolean,
+    scheduleReminder: (Context, String, java.time.LocalDate) -> Unit
 ) {
     val primaryText = MaterialTheme.colorScheme.onSurface
     val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
@@ -50,7 +49,7 @@ internal fun SettingsSpecialDatesSection(
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
             val parsed = parseHaliMeoDate(specialDate)
-            if (parsed != null && specialDateLabel.isNotBlank()) scheduleSpecialDateReminder(context, specialDateLabel.trim(), parsed)
+            if (parsed != null && specialDateLabel.isNotBlank()) scheduleReminder(context, specialDateLabel.trim(), parsed)
         }
     }
 
@@ -96,7 +95,7 @@ internal fun SettingsSpecialDatesSection(
                         specialDates = (specialDates.filterNot { it.label.equals(item.label, true) && it.date == item.date } + item).sortedBy { it.date }
                         val prefs = context.getSharedPreferences("halimeo_preferences", android.content.Context.MODE_PRIVATE)
                         saveHaliMeoSpecialDates(prefs, specialDates); prefs.edit().putString("special_date_label", item.label).putString("special_date", item.date).apply()
-                        if (context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) else scheduleSpecialDateReminder(context, item.label, parsed)
+                        if (context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) else scheduleReminder(context, item.label, parsed)
                         specialDateLabel = ""; specialDate = ""; Toast.makeText(context, "Data speciale aggiunta", Toast.LENGTH_SHORT).show()
                     } else Toast.makeText(context, "Inserisci un nome e una data valida", Toast.LENGTH_SHORT).show()
                 }, modifier = Modifier.fillMaxWidth()) { Text("Aggiungi data") }

@@ -20,12 +20,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.halimeo.app.haliMeoPressScale
-import it.halimeo.app.frostedEdgeColor
 import it.halimeo.app.data.DiaryRepository
 import it.halimeo.app.ui.components.SettingsCategoryIcon
 
 @Composable
-internal fun SettingsSyncSection(
+fun SettingsSyncSection(
     repo: DiaryRepository,
     activity: ComponentActivity,
     context: Context,

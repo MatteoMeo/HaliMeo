@@ -326,7 +326,8 @@ internal fun SettingsScreen(
             selectedPage = selectedSettingsPage,
             onSelectPage = { selectedSettingsPage = "date" },
             glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
-            reduceAnimations = reduceAnimationsState.value
+            reduceAnimations = reduceAnimationsState.value,
+            scheduleReminder = { reminderContext, label, date -> scheduleSpecialDateReminder(reminderContext, label, date) }
         )
 
         SettingsSyncSection(
@@ -385,7 +386,10 @@ internal fun SettingsScreen(
             visuals = visuals,
             glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
             diaryEntriesCount = diaryEntries.size,
-            pendingSyncCount = pendingSyncCount
+            pendingSyncCount = pendingSyncCount,
+            appVersionName = BuildConfig.VERSION_NAME,
+            appVersionCode = BuildConfig.VERSION_CODE,
+            appPackageName = BuildConfig.APPLICATION_ID
         )
 
         
