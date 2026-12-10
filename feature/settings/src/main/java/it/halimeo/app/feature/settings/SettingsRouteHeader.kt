@@ -91,7 +91,7 @@ fun SettingsRouteHeader(
         Box(
             Modifier.size(42.dp).clip(CircleShape)
                 .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.06f))))
-                .border(1.dp, frostedEdgeColor().copy(alpha = 0.38f), CircleShape),
+                .border(1.dp, edgeColor.copy(alpha = 0.38f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(21.dp))

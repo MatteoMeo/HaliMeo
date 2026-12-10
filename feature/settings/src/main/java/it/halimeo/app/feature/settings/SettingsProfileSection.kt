@@ -179,7 +179,7 @@ fun SettingsProfileSection(
                 }
                 if (selectedPage == "profile") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SettingsPageLead(Icons.Default.Person, "Il tuo profilo", "Gestisci la tua identità, la foto e le informazioni associate all’account.")
+                SettingsPageLead(Icons.Default.Person, "Il tuo profilo", "Gestisci la tua identità, la foto e le informazioni associate all’account.", edgeColor = visuals.edgeColor)
                 // Profile hero: a larger portrait and clearer identity hierarchy, matching the login glass language.
                 Column(
                     Modifier.fillMaxWidth()

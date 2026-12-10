@@ -71,7 +71,7 @@ fun SettingsSyncSection(
                 }
                 if (selectedPage == "sync") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SettingsPageLead(Icons.Default.CloudSync, "Stato dei ricordi", "Controlla gli elementi in attesa e avvia la sincronizzazione quando vuoi.")
+                SettingsPageLead(Icons.Default.CloudSync, "Stato dei ricordi", "Controlla gli elementi in attesa e avvia la sincronizzazione quando vuoi.", edgeColor = visuals.edgeColor)
                 SettingsSyncSummary(
                     pendingSyncCount = pendingSyncCount,
                     lastSyncAt = lastSyncAt,

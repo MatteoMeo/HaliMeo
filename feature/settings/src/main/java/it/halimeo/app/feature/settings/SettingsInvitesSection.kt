@@ -85,7 +85,7 @@ fun SettingsInvitesSection(
                 }
                 if (selectedPage == "invites") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SettingsPageLead(Icons.Default.MarkEmailRead, "Accesso su invito", "Crea un codice privato, condividilo e controlla chi può entrare nel vostro spazio.")
+                SettingsPageLead(Icons.Default.MarkEmailRead, "Accesso su invito", "Crea un codice privato, condividilo e controlla chi può entrare nel vostro spazio.", edgeColor = visuals.edgeColor)
                 Text("Crea un codice monouso valido 7 giorni e condividilo direttamente dal telefono.", color = secondaryText)
 
                 when (isOwner) {

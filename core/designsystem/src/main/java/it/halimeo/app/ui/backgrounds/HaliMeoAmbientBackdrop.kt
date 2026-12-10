@@ -40,7 +40,7 @@ data class HaliMeoAtmosphere(
     val bottom: Color
 )
 
-internal fun haliMeoAtmosphere(key: String): HaliMeoAtmosphere? = when (key) {
+fun haliMeoAtmosphere(key: String): HaliMeoAtmosphere? = when (key) {
     "aurora" -> HaliMeoAtmosphere(Color(0xFF68A9FF), Color(0xFF9B83FF), Color(0xFF101C38), Color(0xFF090D19))
     "deep_ocean" -> HaliMeoAtmosphere(Color(0xFF35B8D0), Color(0xFF477FE8), Color(0xFF082A3A), Color(0xFF07111F))
     "sunset" -> HaliMeoAtmosphere(Color(0xFFFF9B72), Color(0xFFD66C9F), Color(0xFF321A2D), Color(0xFF100E1B))

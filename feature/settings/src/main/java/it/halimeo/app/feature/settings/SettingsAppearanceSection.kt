@@ -137,7 +137,7 @@ fun SettingsAppearanceSection(
                 }
                 if (selectedPage == "appearance") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SettingsPageLead(Icons.Default.Palette, "La tua atmosfera", "Personalizza sfondo, accenti e comportamento visivo senza perdere coerenza tra le schermate.")
+                SettingsPageLead(Icons.Default.Palette, "La tua atmosfera", "Personalizza sfondo, accenti e comportamento visivo senza perdere coerenza tra le schermate.", edgeColor = visuals.edgeColor)
                 Text("PERSONALIZZA IL VETRO", color = accentText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
                 Text("Un sistema visivo coerente: sfondo, luce, accenti e superfici satin.", color = secondaryText, style = MaterialTheme.typography.bodyMedium)
                 var themeCenterTab by remember { mutableStateOf("atmosphere") }
