@@ -35,11 +35,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import it.halimeo.app.frostedEdgeColor
 
 @Composable
-internal fun SettingsRouteHeader(
+fun SettingsRouteHeader(
     selectedPage: String?,
+    edgeColor: Color,
     onBack: () -> Unit
 ) {
     val accent = MaterialTheme.colorScheme.primary
@@ -78,7 +78,7 @@ internal fun SettingsRouteHeader(
         Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp)
             .clip(shape)
             .background(settingsGlassBrush())
-            .border(1.dp, frostedEdgeColor().copy(alpha = 0.42f), shape)
+            .border(1.dp, edgeColor.copy(alpha = 0.42f), shape)
             .padding(horizontal = 7.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp)

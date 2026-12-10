@@ -213,6 +213,7 @@ internal fun SettingsScreen(
             Column(Modifier.fillMaxSize().background(Color.Transparent)) {
                 SettingsRouteHeader(
                     selectedPage = "appInfo",
+                    edgeColor = visuals.edgeColor,
                     onBack = { selectedSettingsPage = null }
                 )
                 Column(
@@ -235,6 +236,7 @@ internal fun SettingsScreen(
         if (selectedSettingsPage != null) {
             SettingsRouteHeader(
                 selectedPage = selectedSettingsPage,
+                edgeColor = visuals.edgeColor,
                 onBack = { selectedSettingsPage = null }
             )
         }

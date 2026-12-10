@@ -22,7 +22,7 @@ import it.halimeo.app.data.DiaryRepository
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun SettingsSyncActions(
+fun SettingsSyncActions(
     repo: DiaryRepository,
     activity: ComponentActivity,
     context: Context,
