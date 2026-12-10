@@ -1,7 +1,6 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.devtools.ksp")
     id("androidx.baselineprofile")
 }
 
@@ -64,6 +63,10 @@ dependencies {
     implementation(project(":core:platform"))
     implementation(project(":core:model"))
     implementation(project(":core:network"))
+    implementation(project(":core:data"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":feature:trips"))
+    implementation(project(":feature:diary"))
     // Haze: blur of the content behind floating glass surfaces, following Morphe’s pattern.
     implementation("dev.chrisbanes.haze:haze:2.2.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.2.0")
@@ -80,9 +83,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation("androidx.navigation:navigation-compose:2.10.2")
-    implementation("androidx.room:room-runtime:2.8.5")
-    implementation("androidx.room:room-ktx:2.8.5")
-    ksp("androidx.room:room-compiler:2.8.5")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
     implementation("androidx.credentials:credentials:1.6.0")
@@ -101,10 +101,6 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
     testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
-}
-
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 composeCompiler {

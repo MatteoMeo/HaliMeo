@@ -1,8 +1,15 @@
 plugins { id("com.android.library") }
+val apiBaseUrl = providers.gradleProperty("HALIMEO_API_BASE_URL")
+    .orElse("https://api.halimeo.bid/")
+    .get()
 android {
     namespace = "it.halimeo.core.network"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
-    defaultConfig { minSdk = 33 }
+    defaultConfig {
+        minSdk = 33
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+    }
+    buildFeatures { buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

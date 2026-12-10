@@ -37,7 +37,7 @@ import it.halimeo.app.data.DiaryRepository
 import it.halimeo.app.ui.backgrounds.HaliMeoAmbientBackdrop
 
 @Composable
-internal fun EditScreen(
+fun EditScreen(
     existing: DiaryEntry?,
     repo: DiaryRepository,
     onSave: (String, String, String, String, String?) -> Unit,

@@ -68,7 +68,7 @@ import androidx.compose.animation.core.Easing
 import it.halimeo.app.HaliMeoMotion
 
 @Composable
-internal fun DiaryScreen(
+fun DiaryScreen(
     entries: List<DiaryEntry>,
     repo: DiaryRepository,
     onOpenMemory: (DiaryEntry) -> Unit,

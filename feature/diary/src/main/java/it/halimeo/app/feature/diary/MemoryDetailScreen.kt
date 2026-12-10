@@ -31,7 +31,7 @@ import it.halimeo.app.data.DiaryRepository
 import it.halimeo.app.ui.backgrounds.HaliMeoAmbientBackdrop
 
 @Composable
-internal fun MemoryDetailScreen(
+fun MemoryDetailScreen(
     entry: DiaryEntry,
     repo: DiaryRepository,
     canManage: Boolean,
