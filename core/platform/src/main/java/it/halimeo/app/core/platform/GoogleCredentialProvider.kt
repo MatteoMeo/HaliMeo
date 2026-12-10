@@ -1,4 +1,4 @@
-package it.halimeo.app.feature.auth
+package it.halimeo.app.core.platform
 
 import androidx.activity.ComponentActivity
 import androidx.credentials.CredentialManager

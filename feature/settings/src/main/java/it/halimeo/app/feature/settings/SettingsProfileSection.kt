@@ -30,7 +30,7 @@ import androidx.lifecycle.lifecycleScope
 import it.halimeo.app.decodeScaledBitmap
 import it.halimeo.app.data.DiaryRepository
 import it.halimeo.app.data.SessionStore
-import it.halimeo.app.feature.auth.requestGoogleCredential
+import it.halimeo.app.core.platform.requestGoogleCredential
 import it.halimeo.app.haliMeoPressScale
 import it.halimeo.app.network.*
 import it.halimeo.app.ui.components.SettingsCategoryIcon
