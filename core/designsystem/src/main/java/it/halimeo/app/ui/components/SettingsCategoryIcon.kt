@@ -15,14 +15,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
-/**
- * Shared icon tile used by Settings category cards.
- *
- * Kept independent from SettingsScreen so card visuals can be adjusted centrally
- * without touching navigation, persistence or account logic.
- */
 @Composable
-internal fun SettingsCategoryIcon(icon: ImageVector, tint: Color) {
+fun SettingsCategoryIcon(icon: ImageVector, tint: Color) {
     Box(
         modifier = Modifier
             .size(44.dp)

@@ -4,19 +4,12 @@ plugins {
     id("androidx.baselineprofile")
 }
 
-val alphaVersionCode = providers.gradleProperty("HALIMEO_VERSION_CODE")
-    .orElse("1")
-    .get()
-    .toInt()
-val alphaVersionName = providers.gradleProperty("HALIMEO_VERSION_NAME")
-    .orElse("1.0.$alphaVersionCode")
-    .get()
+val alphaVersionCode = providers.gradleProperty("HALIMEO_VERSION_CODE").orElse("1").get().toInt()
+val alphaVersionName = providers.gradleProperty("HALIMEO_VERSION_NAME").orElse("1.0.$alphaVersionCode").get()
 
 android {
     namespace = "it.halimeo.app"
-    compileSdk {
-        version = release(37) { minorApiLevel = 1 }
-    }
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
         applicationId = "it.halimeo.app"
         minSdk = 33
@@ -33,15 +26,9 @@ android {
         buildConfigField("int", "APP_VERSION_CODE", alphaVersionCode.toString())
     }
     buildFeatures { compose = true; buildConfig = true }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildTypes {
-        debug {
-            applicationIdSuffix = ".debug"
-            manifestPlaceholders["allowCleartextTraffic"] = "true"
-        }
+        debug { applicationIdSuffix = ".debug"; manifestPlaceholders["allowCleartextTraffic"] = "true" }
         release {
             manifestPlaceholders["allowCleartextTraffic"] = "false"
             isMinifyEnabled = true
@@ -50,13 +37,7 @@ android {
         }
     }
 }
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    }
-}
-
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 dependencies {
     implementation(project(":core:motion"))
     implementation(project(":core:visualtokens"))
@@ -68,17 +49,15 @@ dependencies {
     implementation(project(":feature:trips"))
     implementation(project(":feature:diary"))
     implementation(project(":feature:auth"))
-    // Haze: blur of the content behind floating glass surfaces, following Morphe’s pattern.
+    implementation(project(":feature:settings"))
     implementation("dev.chrisbanes.haze:haze:2.2.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.2.0")
     implementation("dev.chrisbanes.haze:haze-glass:2.2.0")
-    // PrismalAGSL: AGSL liquid-glass prototype for the authentication surfaces.
     implementation("com.github.styropyr0:PrismalAGSL:v1.0.7")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
-    // Material 3 Expressive APIs are available in the stable 1.5 line.
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
@@ -93,22 +72,18 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("androidx.core:core-ktx:1.19.1")
-    // AndroidX EXIF parser avoids the platform decoder legacy issues.
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("androidx.metrics:metrics-performance:1.0.0")
-    // Runtime tracing is debug-only: it enables Perfetto Compose recomposition traces without shipping tracing overhead.
     debugImplementation("androidx.compose.runtime:runtime-tracing")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     baselineProfile(project(":baselineprofile"))
     testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
-
 composeCompiler {
     reportsDestination = layout.buildDirectory.dir("compose-reports")
     metricsDestination = layout.buildDirectory.dir("compose-metrics")
 }
-
 baselineProfile {
     mergeIntoMain = true
     saveInSrc = true

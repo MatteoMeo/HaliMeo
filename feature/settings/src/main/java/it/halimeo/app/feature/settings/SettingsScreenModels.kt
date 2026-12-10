@@ -1,6 +1,6 @@
 package it.halimeo.app.feature.settings
 
-internal data class SettingsScreenState(
+data class SettingsScreenState(
     val backgroundColor: androidx.compose.runtime.MutableState<String>,
     val backgroundUri: androidx.compose.runtime.MutableState<String?>,
     val backgroundBlur: androidx.compose.runtime.MutableState<Float>,
@@ -13,7 +13,7 @@ internal data class SettingsScreenState(
     val profilePhotoRefresh: androidx.compose.runtime.MutableState<Int>
 )
 
-internal data class SettingsScreenVisuals(
+data class SettingsScreenVisuals(
     val dark: Boolean,
     val motionEasing: androidx.compose.animation.core.Easing,
     val edgeColor: androidx.compose.ui.graphics.Color,

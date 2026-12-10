@@ -27,7 +27,7 @@ import it.halimeo.app.HaliMeoMotion
 import it.halimeo.app.haliMeoPressScale
 
 @Composable
-internal fun FloatingNavItem(
+fun FloatingNavItem(
     modifier: Modifier = Modifier,
     selected: Boolean,
     label: String,
@@ -51,7 +51,7 @@ internal fun FloatingNavItem(
             .graphicsLayer { scaleX = itemScale; scaleY = itemScale }
             .haliMeoPressScale(navInteraction, reduceMotion = reduceAnimations, pressedScale = 0.94f, label = "navItemPress")
             .clip(RoundedCornerShape(50))
-            .clickable(interactionSource = navInteraction, indication = LocalIndication.current, role = androidx.compose.ui.semantics.Role.Tab, onClickLabel = label, onClick = onClick)
+            .clickable(interactionSource = navInteraction, indication = LocalIndication.current, role = Role.Tab, onClickLabel = label, onClick = onClick)
             .padding(4.dp),
         contentAlignment = Alignment.Center
     ) {

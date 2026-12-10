@@ -15,11 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-internal fun AnimatedPageTitle(
-    title: String,
-    style: androidx.compose.ui.text.TextStyle,
-    reduceAnimations: Boolean
-) {
+fun AnimatedPageTitle(title: String, style: TextStyle, reduceAnimations: Boolean) {
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
     val progress by animateFloatAsState(
