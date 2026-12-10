@@ -1,30 +1,21 @@
 package it.halimeo.app
 
-import it.halimeo.app.feature.auth.AuthScreen
-import it.halimeo.app.feature.auth.InviteActivationScreen
 import it.halimeo.app.feature.trips.MissionScreen
 import it.halimeo.app.feature.trips.TripsScreen
 import it.halimeo.app.feature.settings.SettingsScreen
 import it.halimeo.app.feature.settings.SettingsScreenState
 import it.halimeo.app.feature.settings.SettingsScreenVisuals
-import it.halimeo.app.ui.components.navigation.FloatingNavItem
 import it.halimeo.app.core.time.*
 import it.halimeo.app.feature.diary.*
 import it.halimeo.app.ui.backgrounds.*
-import android.webkit.*
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
@@ -33,28 +24,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
-import android.view.HapticFeedbackConstants
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.HazePerformanceMode
-import dev.chrisbanes.haze.blur.hazeBlur
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.*
 import it.halimeo.app.data.*
 import it.halimeo.app.network.*
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 @Composable
 internal fun HaliMeoMainShell(
@@ -147,81 +130,16 @@ internal fun HaliMeoMainShell(
     Scaffold(
         modifier = Modifier.fillMaxSize().padding(start = if (useNavigationRail) 88.dp else 0.dp),
         containerColor=Color.Transparent,topBar = {
-            Row(
-                Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(48.dp).padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    when {
-                        currentRoute?.startsWith("memory/") == true -> "Ricordo"
-                        currentRoute == "tripMonaco" -> "Missione Monaco"
-                        pagerState.currentPage == 0 -> "Diario"
-                        pagerState.currentPage == 1 -> "Viaggi"
-                        else -> "Impostazioni"
-                    },
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        letterSpacing = (-0.55).sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    maxLines = 1
-                )
-                val statusLabel = when {
-                    syncInProgress -> "Sync…"
-                    syncFailed -> "Offline"
-                    pendingSyncCount > 0 -> "$pendingSyncCount da inviare"
-                    lastSyncAtState.value > 0L -> "Aggiornato"
-                    else -> "Solo locale"
-                }
-                val statusIcon = when {
-                    syncInProgress -> Icons.Default.Sync
-                    syncFailed -> Icons.Default.CloudOff
-                    pendingSyncCount > 0 -> Icons.Default.CloudUpload
-                    lastSyncAtState.value > 0L -> Icons.Default.CloudDone
-                    else -> Icons.Default.Cloud
-                }
-                Surface(
-                    modifier = Modifier.clip(RoundedCornerShape(50))
-                        .clickable(enabled = !syncInProgress, onClick = { syncDiary() }),
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
-                    )
-                ) {
-                    Row(
-                        Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            statusIcon,
-                            contentDescription = null,
-                            tint = if (syncFailed) Color(0xFFFFC36B) else MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            statusLabel,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1
-                        )
-                    }
-                }
-                IconButton(
-                    onClick = onLogout,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Logout,
-                        contentDescription = "Esci",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-            }
+            HaliMeoTopBar(
+                currentRoute = currentRoute,
+                currentPage = pagerState.currentPage,
+                syncInProgress = syncInProgress,
+                syncFailed = syncFailed,
+                pendingSyncCount = pendingSyncCount,
+                lastSyncAt = lastSyncAtState.value,
+                onSync = ::syncDiary,
+                onLogout = onLogout
+            )
         }, bottomBar = {}, floatingActionButton = {}, content = { padding ->
         NavHost(
             navController = nav,
