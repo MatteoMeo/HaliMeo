@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 /** Diary header actions separated from feed state and data loading. */
 @Composable
 internal fun DiaryToolbarActions(
-    selectedDate: String?,
     searchExpanded: Boolean,
     onOpenCalendar: () -> Unit,
     onOpenAlbums: () -> Unit,
@@ -46,7 +45,7 @@ internal fun DiaryToolbarActions(
                         Icons.Default.CalendarMonth,
                         contentDescription = "Filtra per data",
                         modifier = Modifier.size(19.dp),
-                        tint = if (selectedDate != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }

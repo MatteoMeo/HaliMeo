@@ -244,7 +244,6 @@ fun DiaryScreen(
             .padding(horizontal = 16.dp)
     ) {
         DiaryToolbarActions(
-            selectedDate = selectedDate,
             searchExpanded = searchExpanded,
             onOpenCalendar = {
                 calendarState.selectedDateMillis = selectedDate?.let {
