@@ -93,7 +93,7 @@ internal fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
     }
 }
 
-internal suspend fun checkForUpdatesOnLaunch(context: Context) {
+suspend fun checkForUpdatesOnLaunch(context: Context) {
     HaliMeoUpdateState.release = null
     HaliMeoUpdateState.checkedAt = 0L
     val prefs = context.getSharedPreferences("halimeo_preferences", Context.MODE_PRIVATE)
