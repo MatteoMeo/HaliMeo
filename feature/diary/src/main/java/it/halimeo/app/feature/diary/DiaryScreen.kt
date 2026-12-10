@@ -243,71 +243,28 @@ fun DiaryScreen(
             .background(Color.Transparent)
             .padding(horizontal = 16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    modifier = Modifier.size(36.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape)
-                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconButton(
-                        onClick = {
-                            calendarState.selectedDateMillis = selectedDate?.let { runCatching { java.time.LocalDate.parse(it).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrNull() }
-                            showCalendar = true
-                        },
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(Icons.Default.CalendarMonth, contentDescription = "Filtra per data", modifier = Modifier.size(19.dp), tint = if (selectedDate != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary)
-                    }
+        DiaryToolbarActions(
+            selectedDate = selectedDate,
+            searchExpanded = searchExpanded,
+            onOpenCalendar = {
+                calendarState.selectedDateMillis = selectedDate?.let {
+                    runCatching { java.time.LocalDate.parse(it).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrNull()
                 }
-                Box(
-                    modifier = Modifier.size(36.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape)
-                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconButton(
-                        onClick = {
-                            albumsBrowserOpen = true
-                            albumBusy = true
-                            socialScope.launch {
-                                albums = runCatching { repo.loadAlbums().albums }.getOrDefault(emptyList())
-                                albumBusy = false
-                            }
-                        },
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(Icons.Default.CollectionsBookmark, contentDescription = "Apri album", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
-                    }
+                showCalendar = true
+            },
+            onOpenAlbums = {
+                albumsBrowserOpen = true
+                albumBusy = true
+                socialScope.launch {
+                    albums = runCatching { repo.loadAlbums().albums }.getOrDefault(emptyList())
+                    albumBusy = false
                 }
-                Box(
-                    modifier = Modifier.size(36.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape)
-                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconButton(
-                        onClick = {
-                            searchExpanded = !searchExpanded
-                            if (!searchExpanded) query = ""
-                        },
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            if (searchExpanded) Icons.Default.Close else Icons.Default.Search,
-                            contentDescription = if (searchExpanded) "Chiudi ricerca" else "Cerca ricordi",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
-                }
+            },
+            onToggleSearch = {
+                searchExpanded = !searchExpanded
+                if (!searchExpanded) query = ""
             }
-        }
+        )
 
         AnimatedVisibility(
             visible = searchExpanded,
