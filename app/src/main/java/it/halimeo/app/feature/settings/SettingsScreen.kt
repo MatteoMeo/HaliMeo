@@ -224,6 +224,10 @@ internal fun SettingsScreen(
                 ) {
                     AppInfoDetails(
                         activity = activity,
+                        appVersionName = BuildConfig.VERSION_NAME,
+                        appVersionCode = BuildConfig.VERSION_CODE,
+                        appDebug = BuildConfig.DEBUG,
+                        appPackageName = BuildConfig.APPLICATION_ID,
                         updateCenterRequester = updateCenterRequester,
                         heroGlassModifier = appInfoGlass(RoundedCornerShape(36.dp), 36.dp, 20.dp),
                         detailsGlassModifier = appInfoGlass(RoundedCornerShape(28.dp), 28.dp, 16.dp),

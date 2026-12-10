@@ -31,13 +31,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import it.halimeo.app.BuildConfig
 import it.halimeo.app.UpdateCenterCard
 
 /** Standalone app information destination, independent from the settings entry card. */
 @Composable
-internal fun AppInfoDetails(
+fun AppInfoDetails(
     activity: ComponentActivity,
+    appVersionName: String,
+    appVersionCode: Int,
+    appDebug: Boolean,
+    appPackageName: String,
     updateCenterRequester: BringIntoViewRequester,
     heroGlassModifier: Modifier,
     detailsGlassModifier: Modifier,
@@ -79,17 +82,17 @@ internal fun AppInfoDetails(
                     InfoMetric(
                         modifier = Modifier.weight(1f),
                         label = "VERSIONE",
-                        value = BuildConfig.VERSION_NAME
+                        value = appVersionName
                     )
                     InfoMetric(
                         modifier = Modifier.weight(1f),
                         label = "BUILD",
-                        value = BuildConfig.VERSION_CODE.toString()
+                        value = appVersionCode.toString()
                     )
                     InfoMetric(
                         modifier = Modifier.weight(1f),
                         label = "CANALE",
-                        value = if (BuildConfig.DEBUG) "Debug" else "Alpha"
+                        value = if (appDebug) "Debug" else "Alpha"
                     )
                 }
             }
@@ -110,7 +113,7 @@ internal fun AppInfoDetails(
                 }
                 InfoRow("Sviluppatore", "MatteoMeo")
                 InfoRow("Piattaforma", "Android")
-                InfoRow("Package", BuildConfig.APPLICATION_ID)
+                InfoRow("Package", appPackageName)
                 InfoRow("API target", "37")
                 Text(
                     "HaliMeo è il vostro spazio privato per custodire e condividere ricordi.",
