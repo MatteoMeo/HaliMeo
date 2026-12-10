@@ -16,6 +16,7 @@ kotlin {
 }
 dependencies {
     implementation(project(":core:data"))
+    implementation(project(":feature:auth"))
     implementation(project(":core:motion"))
     implementation(project(":core:platform"))
     implementation(project(":core:designsystem"))

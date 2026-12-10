@@ -27,11 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import it.halimeo.app.MainActivity
 import it.halimeo.app.decodeScaledBitmap
 import it.halimeo.app.data.DiaryRepository
 import it.halimeo.app.data.SessionStore
-import it.halimeo.app.frostedEdgeColor
 import it.halimeo.app.feature.auth.requestGoogleCredential
 import it.halimeo.app.haliMeoPressScale
 import it.halimeo.app.network.*
@@ -40,7 +38,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SettingsProfileSection(
+fun SettingsProfileSection(
     displayName: String,
     session: SessionStore,
     repo: DiaryRepository,
@@ -51,7 +49,9 @@ internal fun SettingsProfileSection(
     visuals: SettingsScreenVisuals,
     selectedPage: String?,
     onSelectPage: () -> Unit,
-    glassSurfaceModifier: Modifier
+    glassSurfaceModifier: Modifier,
+    googleWebClientId: String,
+    onFacebookLogin: (onToken: (String) -> Unit, onCancel: () -> Unit, onError: (String) -> Unit) -> Unit
 ) {
     val primaryText = MaterialTheme.colorScheme.onSurface
     val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
@@ -161,7 +161,7 @@ internal fun SettingsProfileSection(
                 .clip(RoundedCornerShape(28.dp))
                 .then(glassSurfaceModifier)
                 .clickable(interactionSource = profileCardInteraction, indication = LocalIndication.current) { onSelectPage() }
-                .border(1.dp, frostedEdgeColor().copy(alpha = 0.42f), RoundedCornerShape(28.dp))
+                .border(1.dp, visuals.edgeColor.copy(alpha = 0.42f), RoundedCornerShape(28.dp))
                 ,
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = Color.Transparent)
@@ -187,7 +187,7 @@ internal fun SettingsProfileSection(
                         .background(
                             settingsGlassBrush()
                         )
-                        .border(1.dp, frostedEdgeColor().copy(alpha = 0.30f), RoundedCornerShape(30.dp))
+                        .border(1.dp, visuals.edgeColor.copy(alpha = 0.30f), RoundedCornerShape(30.dp))
                         .padding(horizontal = 18.dp, vertical = 22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -351,38 +351,33 @@ internal fun SettingsProfileSection(
                         OutlinedButton(
                             enabled = !accountSecurityBusy,
                             onClick = {
-                                val hostActivity = activity as? MainActivity
-                                if (hostActivity == null) {
-                                    Toast.makeText(context, "Accesso Facebook non disponibile.", Toast.LENGTH_SHORT).show()
-                                } else {
-                                    accountSecurityBusy = true
-                                    hostActivity.startFacebookLogin(
-                                        onToken = { token ->
-                                            activity.lifecycleScope.launch {
-                                                runCatching {
-                                                    ApiClient.api.linkSocialIdentity(
-                                                        "Bearer ${session.token().orEmpty()}",
-                                                        "facebook",
-                                                        SocialLoginRequest(token, displayName = displayName)
-                                                    )
-                                                    ApiClient.api.socialIdentities("Bearer ${session.token().orEmpty()}")
-                                                }.onSuccess {
-                                                    accountEmail = it.email
-                                                    linkedSocialIdentities = it.identities
-                                                    Toast.makeText(context, "Account Facebook collegato", Toast.LENGTH_SHORT).show()
-                                                }.onFailure { error ->
-                                                    Toast.makeText(context, error.localizedMessage ?: "Impossibile collegare Facebook", Toast.LENGTH_LONG).show()
-                                                }
-                                                accountSecurityBusy = false
+                                accountSecurityBusy = true
+                                onFacebookLogin(
+                                    onToken = { token ->
+                                        activity.lifecycleScope.launch {
+                                            runCatching {
+                                                ApiClient.api.linkSocialIdentity(
+                                                    "Bearer ${session.token().orEmpty()}",
+                                                    "facebook",
+                                                    SocialLoginRequest(token, displayName = displayName)
+                                                )
+                                                ApiClient.api.socialIdentities("Bearer ${session.token().orEmpty()}")
+                                            }.onSuccess {
+                                                accountEmail = it.email
+                                                linkedSocialIdentities = it.identities
+                                                Toast.makeText(context, "Account Facebook collegato", Toast.LENGTH_SHORT).show()
+                                            }.onFailure { error ->
+                                                Toast.makeText(context, error.localizedMessage ?: "Impossibile collegare Facebook", Toast.LENGTH_LONG).show()
                                             }
-                                        },
-                                        onFacebookCancel = { accountSecurityBusy = false },
-                                        onFacebookError = { message ->
                                             accountSecurityBusy = false
-                                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                         }
-                                    )
-                                }
+                                    },
+                                    onCancel = { accountSecurityBusy = false },
+                                    onError = { message ->
+                                        accountSecurityBusy = false
+                                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                    }
+                                )
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -398,7 +393,7 @@ internal fun SettingsProfileSection(
                                 accountSecurityBusy = true
                                 activity.lifecycleScope.launch {
                                     runCatching {
-                                        val googleCredential = requestGoogleCredential(activity)
+                                        val googleCredential = requestGoogleCredential(activity, googleWebClientId)
                                         ApiClient.api.linkSocialIdentity(
                                             "Bearer ${session.token().orEmpty()}",
                                             "google",

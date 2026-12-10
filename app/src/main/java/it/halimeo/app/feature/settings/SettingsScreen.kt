@@ -293,7 +293,13 @@ internal fun SettingsScreen(
             visuals = visuals,
             selectedPage = selectedSettingsPage,
             onSelectPage = { selectedSettingsPage = "profile" },
-            glassSurfaceModifier = settingsLoginGlassSurface(28.dp)
+            glassSurfaceModifier = settingsLoginGlassSurface(28.dp),
+            googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+            onFacebookLogin = { onToken, onCancel, onError ->
+                val host = activity as? MainActivity
+                if (host == null) onError("Accesso Facebook non disponibile.")
+                else host.startFacebookLogin(onToken, onCancel, onError)
+            }
         )
 
         SettingsInvitesSection(

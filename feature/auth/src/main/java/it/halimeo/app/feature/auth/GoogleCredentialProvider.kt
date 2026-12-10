@@ -9,7 +9,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 
-internal suspend fun requestGoogleCredential(activity: ComponentActivity, webClientId: String): GoogleIdTokenCredential {
+suspend fun requestGoogleCredential(activity: ComponentActivity, webClientId: String): GoogleIdTokenCredential {
     val credentialManager = CredentialManager.create(activity)
     val googleOption = GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(false)
@@ -25,7 +25,7 @@ internal suspend fun requestGoogleCredential(activity: ComponentActivity, webCli
         // The account may exist on the device without a prior authorization for HaliMeo.
         // Fall back to the explicit Google sign-in sheet instead of failing with
         // "No credential available".
-        val signInOption = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+        val signInOption = GetSignInWithGoogleOption.Builder(webClientId)
             .build()
         val signInRequest = GetCredentialRequest.Builder()
             .addCredentialOption(signInOption)

@@ -27,12 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import it.halimeo.app.MainActivity
 import it.halimeo.app.decodeScaledBitmap
 import it.halimeo.app.data.DiaryRepository
 import it.halimeo.app.data.SessionStore
-import it.halimeo.app.frostedEdgeColor
-import it.halimeo.app.feature.auth.requestGoogleCredential
 import it.halimeo.app.haliMeoPressScale
 import it.halimeo.app.network.*
 import it.halimeo.app.ui.components.SettingsCategoryIcon
@@ -40,7 +37,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SettingsInvitesSection(
+fun SettingsInvitesSection(
     isOwner: Boolean?,
     session: SessionStore,
     activity: ComponentActivity,
