@@ -8,6 +8,7 @@ on:
     paths:
       - 'app/**'
       - 'core/**'
+      - 'feature/**'
       - 'baselineprofile/**'
       - '*.gradle.kts'
       - 'gradle/**'
@@ -42,6 +43,7 @@ jobs:
           sparse-checkout: |
             app/
             core/
+            feature/
             baselineprofile/
             gradle/
             .github/scripts/
@@ -100,12 +102,14 @@ jobs:
           path: |
             app/build
             core/build
+            core/*/build
+            feature/*/build
             baselineprofile/build
             build
             .gradle/configuration-cache
-          key: halimeo-android-build-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle.kts', 'settings.gradle.kts', 'app/build.gradle.kts', 'core/**/build.gradle.kts', 'baselineprofile/build.gradle.kts') }}-${{ github.run_id }}
+          key: halimeo-android-build-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle.kts', 'settings.gradle.kts', 'app/build.gradle.kts', 'core/**/build.gradle.kts', 'feature/**/build.gradle.kts', 'baselineprofile/build.gradle.kts') }}-${{ github.run_id }}
           restore-keys: |
-            halimeo-android-build-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle.kts', 'settings.gradle.kts', 'app/build.gradle.kts', 'baselineprofile/build.gradle.kts') }}-
+            halimeo-android-build-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle.kts', 'settings.gradle.kts', 'app/build.gradle.kts', 'core/**/build.gradle.kts', 'feature/**/build.gradle.kts', 'baselineprofile/build.gradle.kts') }}-
 
       - name: Configura Gradle
         uses: gradle/actions/setup-gradle@v4
