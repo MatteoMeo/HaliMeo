@@ -1,6 +1,6 @@
 package it.halimeo.app.network
 
-import it.halimeo.app.BuildConfig
+import it.halimeo.core.network.BuildConfig
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -17,8 +17,6 @@ object ApiClient {
 
     private fun normalize(url: String) = url.trim().let { if (it.endsWith("/")) it else "$it/" }
 
-    // Retrofit and its service are immutable for the app lifetime: build once,
-    // rather than recreating the Retrofit graph for every API access.
     private val retrofit: Retrofit by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         Retrofit.Builder()
             .baseUrl(baseUrl())
