@@ -27,8 +27,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
-    implementation("androidx.credentials:credentials:1.6.0")
-    implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")

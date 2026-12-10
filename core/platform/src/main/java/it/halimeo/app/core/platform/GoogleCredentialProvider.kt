@@ -1,6 +1,6 @@
 package it.halimeo.app.core.platform
 
-import androidx.activity.ComponentActivity
+import android.app.Activity
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.CustomCredential
@@ -9,7 +9,12 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 
-suspend fun requestGoogleCredential(activity: ComponentActivity, webClientId: String): GoogleIdTokenCredential {
+data class GoogleCredentialResult(
+    val idToken: String,
+    val displayName: String?
+)
+
+suspend fun requestGoogleCredential(activity: Activity, webClientId: String): GoogleCredentialResult {
     val credentialManager = CredentialManager.create(activity)
     val googleOption = GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(false)
@@ -39,5 +44,9 @@ suspend fun requestGoogleCredential(activity: ComponentActivity, webClientId: St
     ) {
         throw IllegalStateException("Google non ha restituito una credenziale valida.")
     }
-    return GoogleIdTokenCredential.createFrom(credential.data)
+    val tokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
+    return GoogleCredentialResult(
+        idToken = tokenCredential.idToken,
+        displayName = tokenCredential.displayName
+    )
 }
