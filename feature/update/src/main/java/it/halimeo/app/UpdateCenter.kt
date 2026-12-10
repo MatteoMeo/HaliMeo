@@ -1,3 +1,6 @@
+package it.halimeo.app
+
+import it.halimeo.feature.update.BuildConfig as UpdateBuildConfig
 import android.app.DownloadManager
 import android.content.Context
 import kotlinx.coroutines.withContext
