@@ -1,6 +1,7 @@
 package it.halimeo.app
 
 import it.halimeo.feature.update.BuildConfig as UpdateBuildConfig
+import android.annotation.SuppressLint
 import android.app.DownloadManager
 import android.app.NotificationChannel
 import android.Manifest
@@ -58,6 +59,7 @@ private fun ensureUpdateNotificationChannel(context: Context) {
     )
 }
 
+@SuppressLint("MissingPermission")
 internal fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
     if (item == null || item.versionCode <= UpdateBuildConfig.APP_VERSION_CODE.toLong()) return
     // Keep the permission check in this method: Android Lint must see the
