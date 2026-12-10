@@ -32,7 +32,7 @@ internal class UpdateCheckWorker(
     }
 }
 
-internal object UpdateCheckScheduler {
+object UpdateCheckScheduler {
     private const val UNIQUE_WORK_NAME = "halimeo_periodic_update_check"
 
     fun schedule(context: Context) {

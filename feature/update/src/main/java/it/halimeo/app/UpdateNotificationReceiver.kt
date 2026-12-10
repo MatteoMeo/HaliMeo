@@ -1,5 +1,7 @@
 package it.halimeo.app
 
+import it.halimeo.feature.update.BuildConfig as UpdateBuildConfig
+import it.halimeo.feature.update.R
 import android.app.DownloadManager
 import android.app.NotificationChannel
 import android.Manifest
@@ -42,7 +44,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
         val apkUrl = intent.getStringExtra(EXTRA_APK_URL).orEmpty()
         val apkName = intent.getStringExtra(EXTRA_APK_NAME).orEmpty()
         val sha256 = intent.getStringExtra(EXTRA_SHA256).orEmpty()
-        if (versionCode <= BuildConfig.VERSION_CODE.toLong() ||
+        if (versionCode <= UpdateBuildConfig.APP_VERSION_CODE.toLong() ||
             !versionName.matches(Regex("[A-Za-z0-9._-]{1,40}")) ||
             !apkUrl.startsWith("https://github.com/") ||
             !apkName.matches(Regex("HaliMeo-[A-Za-z0-9._-]+\\.apk", RegexOption.IGNORE_CASE)) ||
@@ -160,7 +162,7 @@ internal class UpdateNotificationReceiver : BroadcastReceiver() {
         }
         val uri = FileProvider.getUriForFile(
             context,
-            "${BuildConfig.APPLICATION_ID}.fileprovider",
+            "${UpdateBuildConfig.APP_ID}.fileprovider",
             apk
         )
         return Intent(Intent.ACTION_INSTALL_PACKAGE).apply {

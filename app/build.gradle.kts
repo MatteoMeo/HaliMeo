@@ -50,6 +50,7 @@ dependencies {
     implementation(project(":feature:diary"))
     implementation(project(":feature:auth"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:update"))
     implementation("dev.chrisbanes.haze:haze:2.2.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.2.0")
     implementation("dev.chrisbanes.haze:haze-glass:2.2.0")

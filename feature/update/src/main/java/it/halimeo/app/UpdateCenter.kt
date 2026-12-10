@@ -1,5 +1,7 @@
 package it.halimeo.app
 
+import it.halimeo.feature.update.BuildConfig as UpdateBuildConfig
+import it.halimeo.feature.update.R
 import android.app.DownloadManager
 import android.app.NotificationChannel
 import android.Manifest
@@ -57,8 +59,8 @@ private fun ensureUpdateNotificationChannel(context: Context) {
     )
 }
 
-internal fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
-    if (item == null || item.versionCode <= BuildConfig.VERSION_CODE.toLong()) return
+fun notifyUpdateAvailable(context: Context, item: HaliMeoRelease?) {
+    if (item == null || item.versionCode <= UpdateBuildConfig.APP_VERSION_CODE.toLong()) return
     // Keep the permission check in this method: Android Lint must see the
     // runtime guard at the notification call site on Android 13+.
     if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
@@ -114,10 +116,10 @@ private fun updateApkFile(context: Context, name: String) =
  * already installed. Keep any newer pending update and leave unrelated files/cache
  * untouched. Android removes this app-specific directory on uninstall.
  */
-internal fun cleanupInstalledUpdateApks(context: Context) {
+fun cleanupInstalledUpdateApks(context: Context) {
     val directory = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
     val releaseApk = Regex("""HaliMeo-.*-build(\d+)(?:-debug)?\.apk""", RegexOption.IGNORE_CASE)
-    val installedCode = BuildConfig.VERSION_CODE.toLong()
+    val installedCode = UpdateBuildConfig.APP_VERSION_CODE.toLong()
     runCatching {
         directory.listFiles()?.forEach { file ->
             if (!file.isFile) return@forEach
@@ -157,7 +159,7 @@ private fun queryDownload(manager: DownloadManager, id: Long): DownloadSnapshot?
 }
 
 @Composable
-internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
+fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("halimeo_preferences", Context.MODE_PRIVATE) }
     val manager = remember(context) { context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager }
@@ -179,7 +181,7 @@ internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
             status = when {
                 release == null && channel == "stable" -> "Non è ancora stata pubblicata una versione stabile."
                 release == null -> "Nessuna release Alpha disponibile."
-                release!!.versionCode <= BuildConfig.VERSION_CODE.toLong() -> "Hai già installato l'ultima versione di questo canale."
+                release!!.versionCode <= UpdateBuildConfig.APP_VERSION_CODE.toLong() -> "Hai già installato l'ultima versione di questo canale."
                 else -> "È disponibile un aggiornamento."
             }
         }
@@ -248,7 +250,7 @@ internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
                 status = when {
                     result == null && channel == "stable" -> "Non è ancora stata pubblicata una versione stabile."
                     result == null -> "Nessuna release Alpha disponibile."
-                    result.versionCode <= BuildConfig.VERSION_CODE.toLong() -> "Hai già installato l'ultima versione di questo canale."
+                    result.versionCode <= UpdateBuildConfig.APP_VERSION_CODE.toLong() -> "Hai già installato l'ultima versione di questo canale."
                     else -> "È disponibile un aggiornamento."
                 }
             } catch (error: Exception) { status = "Controllo non riuscito: ${error.message ?: "verifica la connessione"}" }
@@ -258,9 +260,9 @@ internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
 
     fun installApk(file: File) {
         try {
-            val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileprovider", file)
+            val uri = FileProvider.getUriForFile(context, "${UpdateBuildConfig.APP_ID}.fileprovider", file)
             if (!context.packageManager.canRequestPackageInstalls()) {
-                activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${BuildConfig.APPLICATION_ID}")))
+                activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${UpdateBuildConfig.APP_ID}")))
                 status = "Consenti a HaliMeo di installare APK e poi premi Installa. Il download è già pronto."
             } else {
                 activity.startActivity(Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
@@ -307,7 +309,7 @@ internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
     val accent = MaterialTheme.colorScheme.primary
     val onSurface = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val updateAvailable = release?.let { it.versionCode > BuildConfig.VERSION_CODE.toLong() } == true
+    val updateAvailable = release?.let { it.versionCode > UpdateBuildConfig.APP_VERSION_CODE.toLong() } == true
     val ready = downloadedFile?.exists() == true
     Column(
         Modifier.fillMaxWidth()
@@ -411,7 +413,7 @@ internal fun UpdateCenterCard(activity: androidx.activity.ComponentActivity) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("Installata", color = muted, style = MaterialTheme.typography.labelSmall)
-                Text("v${BuildConfig.VERSION_NAME}", color = onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("v${UpdateBuildConfig.APP_VERSION_NAME}", color = onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
             Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = accent, modifier = Modifier.padding(horizontal = 10.dp).size(19.dp))
             Column(horizontalAlignment = androidx.compose.ui.Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
