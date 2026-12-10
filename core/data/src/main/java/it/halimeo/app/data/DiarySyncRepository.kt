@@ -150,10 +150,11 @@ internal class DiarySyncRepository(
         // only when a visible diary item needs them, and kept in the in-memory bitmap cache.
         for (dto in response.changes) {
             val local = dao.get(dto.id) ?: continue
-            if (dto.photoDeletedAt != null && dto.photoDeletedAt >= local.photoUpdatedAt) {
+            val deletedAt = dto.photoDeletedAt ?: continue
+            if (deletedAt >= local.photoUpdatedAt) {
                 photoStorage.deleteManagedPhoto(local.photoUri)
                 dao.upsert(local.copy(photoUri = null, photoUpdatedAt = dto.photoUpdatedAt,
-                    photoDeletedAt = dto.photoDeletedAt, photoSyncState = "SYNCED"))
+                    photoDeletedAt = deletedAt, photoSyncState = "SYNCED"))
             }
         }
 
